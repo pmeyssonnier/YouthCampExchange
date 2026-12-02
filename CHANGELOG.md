@@ -5,6 +5,11 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.39.1 — 2026-12-02
+
+- **New camp: Lions International Youth Exchange Camp Elim** (Australia, Oceania): travelling adventure camp around Sydney, the Blue Mountains and Newcastle; camp 20–28 June, family stay 28 June – 18 July; boys 16–17, girls 18; 1100 AUD; English; supportive of type 1 diabetic applicants; campers are video-interviewed before acceptance. The flyer is dated 2026, so the dates and the deadline (31 March) are shown as 2027 and the deadline is marked *to be verified*, as for the Iceland camp. The contact (name, e-mail, phone) is stored with the camp and, as for every camp, is not shown on the public camp sheet.
+- Sorting by price: Australian dollars are now converted like the other currencies (indicative, only for the order), so *1100 AUD* is not ranked as 1100 euros.
+
 ## 1.39.0 — 2026-11-15
 
 Security review: vault access rules, administration token, escaping of received data.
