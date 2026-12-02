@@ -1978,6 +1978,30 @@
     "lat": 61.248,
     "lon": 8.914
    }
+  },
+  {
+   "continent": "Oceania",
+   "country": "Australia",
+   "camp_name": "Lions International Youth Exchange Camp Elim",
+   "age_requirements": "16-18",
+   "fee": "1100 AUD",
+   "camp_starts": "20-06-2027",
+   "camp_ends": "28-06-2027",
+   "family_stay_starts": "28-06-2027",
+   "family_stay_ends": "18-07-2027",
+   "detail": {
+    "location": "Travelling camp: Sydney, Blue Mountains and Newcastle, Australia",
+    "description": "Ages: boys 16-17, girls 18. This is an adventure camp with lots of hiking, bush walking, abseiling, learn to surf, swimming. Engage with nature and local wildlife. Campers must be prepared to work as a team and contribute in doing chores to help run the camp. Campers will explore Sydney, UNESCO Blue Mountains and Newcastle. The camp will travel to different accommodations. Environmental community activity cleaning our surf beach of rubbish and plastics. Country night with country presentations and cooking a meal from your country. Share your life and culture. If you want to stay up late all night talking to home, sleep in the next day, shop and party then this is not the camp for you. Campers will be video interviewed before acceptance. This is a camp very supportive of type 1 diabetic applicants.",
+    "languages": [
+     "English"
+    ],
+    "application_deadline": "31-03-2027",
+    "application_deadline_verification_required": true,
+    "application_deadline_note": "The flyer is dated 2026 (family stay 28 June - 18 July 2026, deadline 31 March 2026); the camp dates, the family stay and the deadline are shown as 2027 by inference. Organizer confirmation required.",
+    "contact_name": "Suzanne Newton",
+    "contact_email": "pacviewa@ozemail.com.au",
+    "contact_phone": "+61 418607292"
+   }
   }
  ]
 }

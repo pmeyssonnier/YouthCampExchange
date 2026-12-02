@@ -25,6 +25,8 @@ const fe = await pg.evaluate(() => ['370 Euro Or 420 USD', '200 EURO', '0 USD', 
 t.ok(fe[0] === 370 && fe[1] === 200, 'euro price taken ("370 Euro Or 420 USD" → 370, not 370420): ' + fe[0]);
 t.ok(fe[2] === 0 && fe[3] === 0 && fe[6] === 0, 'free in any currency counts as 0');
 t.ok(fe[4] > 300 && fe[4] < 450 && fe[5] > 200 && fe[5] < 400, 'USD / CAD only: indicative euro value (' + fe[4] + ', ' + fe[5] + ')');
+const aud = await pg.evaluate(() => feeEuro('1100 AUD'));
+t.ok(aud > 550 && aud < 750, 'AUD only: indicative euro value (' + aud + ')');
 t.ok(fe[7] === 250 && fe[8] === null && fe[9] === null, 'text after the amount ignored; no price → null');
 const sri = await pg.evaluate(() => CAMPS.find(c => /Or 420 USD/i.test(c.fee || '')).fee_num);
 t.ok(sri === 370, 'the Sri Lanka camp sorts on 370');
