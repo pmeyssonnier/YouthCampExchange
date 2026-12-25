@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `8ca7cf2`, 2026-12-25 22:10 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `8ff9f34`, 2026-12-25 22:47 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -30,7 +30,7 @@
 
 | Module | Lines | Size | Role |
 |---|---:|---:|---|
-| `js/assets.js` | 6 | 504.5 KB | GENERATED — embedded templates (base64) + build version |
+| `js/assets.js` | 6 | 503.7 KB | GENERATED — embedded templates (base64) + build version |
 | `js/zip.js` | 126 | 7.5 KB | bounded ZIP reading (limits against booby-trapped archives) — shared |
 | `js/xlsx.js` | 258 | 13.0 KB | ZIP writing + workbook cell read/write |
 | `js/docx.js` | 173 | 9.5 KB | Commitment: text, validation, signed Word generation |
@@ -189,7 +189,7 @@
 | `camps_data.js` | 78.2 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
 | `districts_data.js` | 8.2 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 58.1 KB | what changed in each version |
+| `CHANGELOG.md` | 58.7 KB | what changed in each version |
 | `yce_form_filler.html` | 14.0 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.3 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |
@@ -201,8 +201,9 @@
 | `supabase/security_check.sql` | 16.5 KB | vault security self-check to run on the real project (every line must be true) |
 | `supabase/vault_hardening_2026_11.sql` | 11.0 KB | one-off upgrade of a vault installed before version 1.39.0 |
 | `docs/VAULT_SETUP.md` | 15.5 KB | vault setup guide (Supabase project, SMTP, GDPR) |
-| `tools/build_assets.py` | 2.2 KB | regenerates js/assets.js |
-| `tools/build_codemap.py` | 24.9 KB | regenerates this visualisation's data and docs/CODE_MAP.md |
+| `tools/build_assets.py` | 2.5 KB | regenerates js/assets.js |
+| `tools/clean_documents.py` | 4.1 KB | removes names, employer, paths and e-mail links from the metadata of documents/ |
+| `tools/build_codemap.py` | 25.0 KB | regenerates this visualisation's data and docs/CODE_MAP.md |
 | `tests/` | 4.0 KB | security & regression tests run by GitHub Actions (npm test) |
 | `documents/` | 4.0 KB | official documents: reference form, Commitment, host-family letter, Commitment template (markers) |
 

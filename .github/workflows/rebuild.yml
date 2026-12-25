@@ -35,7 +35,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add js/assets.js camps.json docs/codemap-data.js docs/CODE_MAP.md *.html
+          # documents/ : propriétés personnelles retirées par build_assets.py (fichier déposé depuis l'administration)
+          git add documents js/assets.js camps.json docs/codemap-data.js docs/CODE_MAP.md *.html
           git diff --cached --quiet && echo "Nothing to rebuild" && exit 0
           git commit -m "Rebuild generated files [skip ci]"
           git push

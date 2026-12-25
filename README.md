@@ -174,7 +174,8 @@ documents/                            official documents, replaced from the admi
   Letter_to_Host_Family.docx          "Dear Host Family" letter template (downloadable)
   commit_template.docx                Commitment generation template with §CAND§/§DATE§/[BODY]/[SIG*] markers
 tools/
-  build_assets.py                     regenerates js/assets.js and camps.json
+  build_assets.py                     cleans documents/, regenerates js/assets.js and camps.json
+  clean_documents.py                  removes personal metadata from the Office files of documents/
   build_codemap.py                    regenerates docs/codemap-data.js and docs/CODE_MAP.md
   stamp_version.py                    stamps ?v=VERSION.fingerprint on every page's scripts and stylesheets (cache busting, also run by the robot)
   scraper/                            Lions Camp Scraper.ipynb (camps from the LCI directory) + enriched_lions_camps.py (details from lions-yce-belgium.be)

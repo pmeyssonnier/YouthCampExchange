@@ -53,6 +53,10 @@ mapped before, add its coordinates in `js/site-map.js` (`COUNTRY_COORDS` +
 3. Update `documents/Commitment to Reciprocity.docx`, `documents/commit_template.docx`
    (keep the `§CAND§ / §DATE§ / [BODY] / [SIG1-3]` markers) and
    `documents/Letter_to_Host_Family.docx` if their official text changed.
+4. The metadata of these files (author names, employer, folder paths, e-mail links left in
+   the form) is removed by `tools/build_assets.py`, on your computer or by the robot after an
+   upload from the administration. Check with `python3 tools/clean_documents.py --check`.
+   The visible text is not touched: read it yourself.
 
 ## 4. Update the season year
 

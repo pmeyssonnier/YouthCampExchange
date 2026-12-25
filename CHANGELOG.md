@@ -5,6 +5,11 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.45.5 — 2026-12-25
+
+- **Application form: the e-mail of the district coordinator no longer opens a message to someone else.** The cell showed the right address, but a link left in the Excel template still pointed to another one, in every district.
+- **Public documents: personal metadata removed.** The Excel form and the Word documents of `documents/` carried author names, an employer and a folder path of a private computer in their properties. The new `tools/clean_documents.py` removes them; the robot also runs it after each upload from the administration. The visible text is unchanged.
+
 ## 1.45.4 — 2026-12-25
 
 - **Tests run in parallel** (no change on the site): the test files run up to four at a time, according to the number of processors, instead of one after the other. The output of each file stays in one block. `npm test -- --jobs=1` runs them one at a time. Each file now has its own port, and the runner refuses to start if two share one.

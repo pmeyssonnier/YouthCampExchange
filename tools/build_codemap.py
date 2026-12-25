@@ -258,6 +258,7 @@ data_files = [{"file": f, "bytes": os.path.getsize(f), "role": r} for f, r in [
     ("supabase/vault_hardening_2026_11.sql", "one-off upgrade of a vault installed before version 1.39.0"),
     ("docs/VAULT_SETUP.md", "vault setup guide (Supabase project, SMTP, GDPR)"),
     ("tools/build_assets.py", "regenerates js/assets.js"),
+    ("tools/clean_documents.py", "removes names, employer, paths and e-mail links from the metadata of documents/"),
     ("tools/build_codemap.py", "regenerates this visualisation's data and docs/CODE_MAP.md"),
     ("tests/", "security & regression tests run by GitHub Actions (npm test)"),
     ("documents/", "official documents: reference form, Commitment, host-family letter, Commitment template (markers)"),
