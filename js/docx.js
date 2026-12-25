@@ -123,9 +123,10 @@ function commitTextReset(){
 function docxReplaceRun(doc,marker,xml){
   const i=doc.indexOf(marker);
   if(i<0)return doc;
-  const start=doc.lastIndexOf("<w:r>",i);
-  const end=doc.indexOf("</w:r>",i)+6;
-  return doc.slice(0,start)+xml+doc.slice(end);
+  // la balise du run peut porter des attributs (<w:r w:rsidR="…">, modèle réenregistré par Word)
+  const start=Math.max(doc.lastIndexOf("<w:r>",i),doc.lastIndexOf("<w:r ",i)),end=doc.indexOf("</w:r>",i);
+  if(start<0||end<0)return doc;
+  return doc.slice(0,start)+xml+doc.slice(end+6);
 }
 function docxSigRun(rid,idn){
   return '<w:r><w:rPr><w:noProof/></w:rPr><w:drawing>'

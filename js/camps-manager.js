@@ -93,8 +93,16 @@ function fldHtml(id,label,val,span,tag){
 // La fiche ouverte est suivie par l'objet (EDIT_C), pas par sa position : archiver, supprimer ou importer
 // pendant qu'une fiche est ouverte décale les positions, et l'enregistrement écraserait un autre camp.
 function editIndex(){EDIT_I=EDIT_C?CAMPS_W.indexOf(EDIT_C):-1;return EDIT_I;}
+// même contenu, quel que soit l'ordre des clés (l'ordre des listes, lui, compte)
+function sameJson(a,b){
+  const norm=function(k,v){return v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(o,x){o[x]=v[x];return o;},{}):v;};
+  return JSON.stringify(a,norm)===JSON.stringify(b,norm);
+}
 function openEdit(i){
-  if(EDIT_NEW&&EDIT_C&&CAMPS_W.indexOf(EDIT_C)>=0&&CAMPS_W.indexOf(EDIT_C)!==i){CAMPS_W.splice(CAMPS_W.indexOf(EDIT_C),1);if(CAMPS_W.length<=i)i=CAMPS_W.length-1;} // nouveau camp abandonné
+  const target=CAMPS_W[i];
+  if(EDIT_NEW&&EDIT_C&&EDIT_C!==target&&CAMPS_W.indexOf(EDIT_C)>=0){ // nouveau camp abandonné : les suivants reculent d'un rang
+    CAMPS_W.splice(CAMPS_W.indexOf(EDIT_C),1);i=CAMPS_W.indexOf(target);
+  }
   EDIT_I=i;EDIT_C=CAMPS_W[i];EDIT_NEW=false;
   const c=CAMPS_W[i],d=c.detail||{};
   document.getElementById("edit-title").textContent="Edit — "+c.camp_name;
@@ -256,6 +264,7 @@ function jsonPick(inp){
     }catch(e){log("Import rejected: "+esc(e.message),"err");}
     finally{inp.value="";}
   };
+  r.onerror=function(){inp.value="";log("Import rejected: "+esc(f.name)+" could not be read.","err");};
   r.readAsText(f);
 }
 
@@ -297,7 +306,7 @@ async function saveSite(){
     const curA=await getFile("camps_archive.json");
     // l'archive ne change que si son contenu change (la date seule ne déclenche pas de commit)
     let sameArch=false;
-    try{sameArch=!!curA&&JSON.stringify(JSON.parse(b64ToUtf8(curA.content)).archive)===JSON.stringify(ARCH);}catch(e){}
+    try{sameArch=!!curA&&sameJson(JSON.parse(b64ToUtf8(curA.content)).archive,ARCH);}catch(e){}
     if(!sameArch)changes.push({path:"camps_archive.json",b64:utf8ToB64(body),sha:curA?curA.sha:null});
     if(!changes.length){log("Nothing changed on the repository.","info");}
     else{

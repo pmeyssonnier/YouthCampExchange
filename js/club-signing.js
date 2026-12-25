@@ -44,7 +44,9 @@ function loadDossier(inp){
       if(SIGN_CLUB)commitPreview();
     }catch(e){setStatus("⚠ "+file.name+" — "+e.message,true);}
   };
+  r.onerror=function(){setStatus("⚠ "+file.name+" could not be read.",true);};
   r.readAsArrayBuffer(file);
+  inp.value=""; // le même fichier peut être choisi de nouveau
 }
 // affiche au président le texte du Commitment reçu, tel qu'il va le contresigner
 async function commitPreview(){

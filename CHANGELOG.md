@@ -5,6 +5,14 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.45.6 — 2026-12-25
+
+- **Unreadable files are always reported.** A photo, scan, letter, signature, dossier, template, gallery photo, document, coordinates file or backup that cannot be read now gives a message; some of them failed without a word or left the hourglass on. A signature of the draft that cannot be read back is reported too.
+- **Administration.** *Edit* opens the right camp when a new camp was started and others were restored or imported meanwhile. Changing the multiple district number no longer erases what is being typed in an open district or team form. A season label with `$&` is saved as typed. The camp archive is no longer saved again when only the order of its fields differs.
+- **Tracker: a Commitment whose club slot is still open is no longer counted as signed by the club.**
+- **Commitment template: a template saved again with Word works.** Text placed before a signature marker could disappear from the generated document.
+- Scans without a declared file type (some phones) are accepted in the form, and stored under their real type in the vault. The arrow in the camp table header follows the sort chosen on a phone.
+
 ## 1.45.5 — 2026-12-25
 
 - **Application form: the e-mail of the district coordinator no longer opens a message to someone else.** The cell showed the right address, but a link left in the Excel template still pointed to another one, in every district.

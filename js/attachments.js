@@ -49,6 +49,7 @@ function photoPick(inp){
     };
     img.src=r.result;
   };
+  r.onerror=function(){setStatus("⚠ Photo: this file could not be read.",true);};
   r.readAsDataURL(file);
   inp.value="";
 }
@@ -70,14 +71,16 @@ function readDoc(inp,obj,showFn,label,kind){ // kind "id" : contrôle de résolu
     showFn();upd();
     if(note)setStatus(note,false);
   };
+  const unread=function(){setStatus("⚠ "+label+": this file could not be read.",true);};
   const isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
   if(isPdf){
     if(file.size<pl.minKb*1024){setStatus("⚠ "+label+" too light ("+fmtSize(file.size)+"): a PDF of at least "+pl.minKb+" KB is expected.",true);inp.value="";return;}
     if(file.size>pl.maxKb*1024){setStatus("⚠ "+label+" too big ("+fmtSize(file.size)+"): the maximum for a PDF is "+fmtSize(pl.maxKb*1024)+". Scan it again at a lower resolution, or as a JPG (the site reduces images automatically).",true);inp.value="";return;}
     const r=new FileReader();
     r.onload=function(){finish(r.result,"pdf");};
+    r.onerror=unread;
     r.readAsDataURL(file);
-  }else if(/^image\//.test(file.type)){
+  }else if(/^image\//.test(file.type)||(!file.type&&/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name))){ // certains téléphones ne donnent pas le type
     const r=new FileReader();
     r.onload=function(){
       const img=new Image();
@@ -90,6 +93,7 @@ function readDoc(inp,obj,showFn,label,kind){ // kind "id" : contrôle de résolu
       };
       img.src=r.result;
     };
+    r.onerror=unread;
     r.readAsDataURL(file);
   }else{
     setStatus("⚠ "+label+": please provide a PDF or an image.",true);
@@ -166,6 +170,7 @@ function letterPick(inp){
     LETTER.dataUrl=r.result;LETTER.name=file.name;LETTER.ext=m[1].toLowerCase();
     letterShow();upd();
   };
+  r.onerror=function(){setStatus("⚠ Host-family letter: this file could not be read.",true);};
   r.readAsDataURL(file);
   inp.value="";
 }

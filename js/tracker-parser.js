@@ -140,7 +140,7 @@ async function matchCommit(fname,buf,budget){
   const clubSigned=/rIdSigC(lub)?\.png/.test(doc)||entries.some(function(e){return /rIdSigC(lub)?\.png$/.test(e.name);});
   const slotOpen=doc.indexOf("SIGSLOT_CLUB")>=0;
   ROWS[key].commit=true;
-  ROWS[key].commitClub=clubSigned&&!slotOpen?true:clubSigned;
+  ROWS[key].commitClub=clubSigned&&!slotOpen; // emplacement encore ouvert = le club n'a pas signé
   log("✔ "+fname+" → Commitment for "+ROWS[key].fam+" "+ROWS[key].fir+(ROWS[key].commitClub?" (club signed)":" (club signature pending)"),"ok");
 }
 async function matchAux(fname){

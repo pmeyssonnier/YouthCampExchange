@@ -174,8 +174,10 @@ async function uploadIdLater(input){
   if(file.size > 15 * 1048576){ msg("The scan is too large (15 MB maximum).", "err"); return; }
   try{
     const buf = await file.arrayBuffer();
+    // type absent sur certains appareils : déduit de l'extension, sinon le scan serait rangé comme un ZIP
+    const type = file.type || (/\.pdf$/i.test(file.name) ? "application/pdf" : /\.png$/i.test(file.name) ? "image/png" : "image/jpeg");
     const name = "ID_document_" + file.name.replace(/^ID_document_/i, "");
-    await API.upload(CUR.id, new File([buf], name, { type: file.type }), await sha256Hex(buf), [name], "id");
+    await API.upload(CUR.id, new File([buf], name, { type: type }), await sha256Hex(buf), [name], "id");
     msg("Passport scan uploaded — thank you.", "ok");
     openDossier(CUR.id);
   }catch(e){ msg("Upload failed: " + e.message, "err"); }

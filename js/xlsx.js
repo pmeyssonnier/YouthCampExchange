@@ -154,7 +154,9 @@ function loadTemplate(inp){
   const file=inp.files[0];if(!file)return;
   const r=new FileReader();
   r.onload=function(){templateBuf=r.result;setStatus("Template loaded: "+file.name,false);syncFromTemplate(templateBuf);};
+  r.onerror=function(){setStatus("\u26a0 "+file.name+" could not be read.",true);};
   r.readAsArrayBuffer(file);
+  inp.value="";
 }
 function setStatus(msg,err){
   const s=document.getElementById("status");
