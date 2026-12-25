@@ -52,7 +52,7 @@
     "participants": "30",
     "contact_name": "Shalini Bhargava",
     "contact_email": "ycenamasteindia@gmail.com",
-    "contact_phone": "+94 251 49 710",
+    "contact_phone": "+91 94251 49710",
     "lat": 23.26,
     "lon": 77.4128
    }
@@ -319,7 +319,7 @@
     "languages": [
      "English"
     ],
-    "website": "instgram:lionsyeccampbursa",
+    "website": "https://www.instagram.com/lionsyeccampbursa/",
     "flyer_url": "https://lionscamp.at/images/Campbilder/Turkey_Bursa.png",
     "application_deadline": "30-06-2027",
     "participants": "20",
@@ -936,9 +936,7 @@
     "application_deadline": "15-03-2027",
     "contact_name": "Angelo Besikçi",
     "contact_email": "YEC110VCH@lions.nl",
-    "website": "https://www.lions.nl/nl/goede-doelen/jeugd/jeugduitwisseling/friendships.html",
-    "application_deadline_verification_required": true,
-    "application_deadline_note": "Year corrected from 2026 to 2027 by inference; organizer confirmation required."
+    "website": "https://www.lions.nl/nl/goede-doelen/jeugd/jeugduitwisseling/friendships.html"
    }
   },
   {
@@ -965,8 +963,6 @@
     "application_deadline": "15-03-2027",
     "contact_name": "Angelo Besikçi",
     "contact_email": "YEC110VCH@lions.nl",
-    "application_deadline_verification_required": true,
-    "application_deadline_note": "Year corrected from 2026 to 2027 by inference; organizer confirmation required.",
     "lat": 52.3509,
     "lon": 5.2649
    }
@@ -2092,8 +2088,6 @@
      "English"
     ],
     "application_deadline": "31-03-2027",
-    "application_deadline_verification_required": true,
-    "application_deadline_note": "The flyer prints 31 March 2026; corrected to 2027 by inference. Organizer confirmation required.",
     "contact_name": "Björg Bára Halldórsdóttir (YCE Chairperson MD109)",
     "contact_email": "bjorgbarah@gmail.com",
     "contact_phone": "+354 8635422",
@@ -2140,8 +2134,6 @@
      "English"
     ],
     "application_deadline": "31-03-2027",
-    "application_deadline_verification_required": true,
-    "application_deadline_note": "The flyer is dated 2026 (family stay 28 June - 18 July 2026, deadline 31 March 2026); the camp dates, the family stay and the deadline are shown as 2027 by inference. Organizer confirmation required.",
     "contact_name": "Suzanne Newton",
     "contact_email": "pacviewa@ozemail.com.au",
     "contact_phone": "+61 418607292",
@@ -2166,8 +2158,6 @@
      "English"
     ],
     "application_deadline": "31-03-2027",
-    "application_deadline_verification_required": true,
-    "application_deadline_note": "The flyer gives dates without a year and a deadline of 31 March 2026; the camp dates and the deadline are shown as 2027 by inference. Organizer confirmation required.",
     "participants": "24",
     "contact_name": "Mariza (YCE Chairperson 307 A1, Jakarta)",
     "contact_email": "marizaangelonia@gmail.com",
