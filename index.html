@@ -7,13 +7,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lions YCE Belgium — Youth Camp & Exchange MD112</title>
 <meta name="description" content="Lions Youth Camp & Exchange Belgium MD112 — international youth exchanges and camps for young people aged 16–30. Explore 90+ camps in 36 countries.">
-<link rel="stylesheet" href="css/fonts.css?v=1.42.2.d881c73d">
+<link rel="stylesheet" href="css/fonts.css?v=1.43.0.d881c73d">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <script>try{if(localStorage.getItem('yce-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <!-- bibliothèques servies par le site lui-même (vendor/, versions figées) : aucun code tiers chargé depuis un CDN -->
-<script src="vendor/d3-7.8.5.min.js?v=1.42.2.d6b03aef"></script>
-<script src="vendor/topojson-3.0.2.min.js?v=1.42.2.b47a003c"></script>
-<link rel="stylesheet" href="css/site.css?v=1.42.2.9caefd48">
+<script src="vendor/d3-7.8.5.min.js?v=1.43.0.d6b03aef"></script>
+<script src="vendor/topojson-3.0.2.min.js?v=1.43.0.b47a003c"></script>
+<link rel="stylesheet" href="css/site.css?v=1.43.0.9caefd48">
 </head>
 <body>
 
@@ -287,19 +287,8 @@
     <div class="sec-kicker reveal">Testimonials</div>
     <h2 class="sec-title reveal">They went. They came back different.</h2>
     <p class="sec-sub reveal">Hundreds of young Belgians have lived the exchange. Here is what a few of them say.</p>
-    <div class="testi-grid" style="text-align:left">
-      <div class="testi reveal"><p>I really met the world — and more precisely something US people call “worldkindness”. The host family experience was so enriching.</p><div class="testi-who"><div class="testi-av">L</div><div><div class="testi-name">Louis</div><div class="testi-dest">Michigan, USA</div></div></div></div>
-      <div class="testi reveal"><p>The best trip I have ever taken. I am still in contact with the people I met there.</p><div class="testi-who"><div class="testi-av">M</div><div><div class="testi-name">Matthieu</div><div class="testi-dest">Texas, USA</div></div></div></div>
-      <div class="testi reveal"><p>Three weeks helping with Lions projects and living with a host family — I formed bonds that will last.</p><div class="testi-who"><div class="testi-av">C</div><div><div class="testi-name">Camille</div><div class="testi-dest">Georgia, USA</div></div></div></div>
-      <div class="testi reveal"><p>I learned so much about other nationalities and became far more social — essential in Italian culture!</p><div class="testi-who"><div class="testi-av">A</div><div><div class="testi-name">Aurélie</div><div class="testi-dest">Italy</div></div></div></div>
-      <div class="testi reveal"><p>The hospitality of my host family, meeting people from so many countries… we found common ground instantly.</p><div class="testi-who"><div class="testi-av">E</div><div><div class="testi-name">Emilie</div><div class="testi-dest">León, Spain</div></div></div></div>
-      <div class="testi reveal"><p>The experience helped me mature and step out of my comfort zone — I became open to everything new.</p><div class="testi-who"><div class="testi-av">Z</div><div><div class="testi-name">Zoë</div><div class="testi-dest">Exchange participant</div></div></div></div>
-      <div class="testi reveal"><p>I came back from Finland a few days ago and wanted to thank you enormously. I had plenty of unforgettable moments and met incredible people.</p><div class="testi-who"><div class="testi-av">C</div><div><div class="testi-name">Chloé</div><div class="testi-dest">Finland, 2026</div></div></div></div>
-      <div class="testi reveal"><p>Everything is going wonderfully. My host family is adorable and I have visited so many places. I also met some of the young people from the camp: they are very welcoming and kind.</p><div class="testi-who"><div class="testi-av">C</div><div><div class="testi-name">Camille</div><div class="testi-dest">Helsinki, Finland</div></div></div></div>
-      <div class="testi reveal"><p>My host family is really great, and it is a real pleasure to discover Finnish culture and improve my English.</p><div class="testi-who"><div class="testi-av">A</div><div><div class="testi-name">Amaé</div><div class="testi-dest">Kuopio, Finland</div></div></div></div>
-      <div class="testi reveal"><p>A wonderful week with my host family in Oulu: I swam in the sea and the lakes, tried Finnish cuisine, lived a few hours like a Finn in the Stone Age, learned golf, danced to traditional music and even went to an IKEA in Sweden! I now look forward to introducing Belgian culture to a young person from another country next year.</p><div class="testi-who"><div class="testi-av">C</div><div><div class="testi-name">Camille</div><div class="testi-dest">Oulu &amp; Kalajoki, Finland</div></div></div></div>
-    </div>
-    <p class="testi-note reveal">Messages about Finland, summer 2026 — the French ones are translated.</p>
+    <div class="testi-grid" id="testi-grid" style="text-align:left"></div>
+    <p class="testi-note reveal" id="testi-note"></p>
   </div>
 </section>
 
@@ -378,14 +367,14 @@
 </div>
 <div class="tt" id="tt"><div class="tt-title" id="tt-t"></div><div class="tt-count" id="tt-c"></div><div class="tt-hint" id="tt-h"></div></div>
 
-<script src="js/version.js?v=1.42.2.77481785"></script>
-<script src="camps_data.js?v=1.42.2.0c5560f3"></script>
-<script src="districts_data.js?v=1.42.2.7dbc4f43"></script>
-<script src="js/clean-html.js?v=1.42.2.814230e0"></script>
-<script src="js/site-data.js?v=1.42.2.9eaa4932"></script>
-<script src="js/site-explorer.js?v=1.42.2.e0ac8197"></script>
-<script src="js/site-map.js?v=1.42.2.d11696bd"></script>
-<script src="js/site-modal.js?v=1.42.2.28b4f4bd"></script>
-<script src="js/site-ui.js?v=1.42.2.4186e27b"></script>
+<script src="js/version.js?v=1.43.0.6fc39067"></script>
+<script src="camps_data.js?v=1.43.0.0c5560f3"></script>
+<script src="districts_data.js?v=1.43.0.159fd41a"></script>
+<script src="js/clean-html.js?v=1.43.0.814230e0"></script>
+<script src="js/site-data.js?v=1.43.0.9eaa4932"></script>
+<script src="js/site-explorer.js?v=1.43.0.e0ac8197"></script>
+<script src="js/site-map.js?v=1.43.0.d11696bd"></script>
+<script src="js/site-modal.js?v=1.43.0.28b4f4bd"></script>
+<script src="js/site-ui.js?v=1.43.0.e62bff24"></script>
 </body>
 </html>

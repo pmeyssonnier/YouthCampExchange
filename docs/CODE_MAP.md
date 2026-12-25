@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `1dd3844`, 2026-12-25 15:05 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `0d1d7b8`, 2026-12-25 15:10 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -18,13 +18,13 @@
 
 | File | Role |
 |---|---|
-| index.html (392 ln, 30.2 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
+| index.html (381 ln, 26.9 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
 | css/site.css (472 ln, 37.9 KB) | site + explorer + map + modal styles, light/dark, responsive |
 | js/site-data.js (103 ln, 7.5 KB) | date helpers, CAMPS enrichment, season stats, HTML escaping (esc / jsArg / safeUrl / cleanHtml) |
 | js/site-explorer.js (316 ln, 19.3 KB) | directory: getFiltered/getSorted/renderTable + all filters, tabs |
 | js/site-map.js (209 ln, 19.2 KB) | world map (D3): initMap/renderWorldBubbles/zoomContinent/zoomCountry/showCountryCamps |
 | js/site-modal.js (112 ln, 7.7 KB) | camp detail modal: showCampDetail/buildTimeline |
-| js/site-ui.js (131 ln, 7.8 KB) | theme toggle, mobile nav, scroll-reveal, Belgium teaser — runs init |
+| js/site-ui.js (149 ln, 8.9 KB) | theme toggle, mobile nav, scroll-reveal, Belgium teaser — runs init |
 
 ## Form filler modules
 
@@ -122,8 +122,9 @@
 | `js/clean-html.js` | 32 | 1.7 KB | cleanHtml: the few formatting tags allowed in customisable texts — shared |
 | `js/upload-limits.js` | 19 | 1.1 KB | upload size limits — shared |
 | `js/admin-people.js` | 117 | 8.4 KB | Site & season tab: district coordinators, multiple district number, national team |
+| `js/admin-testimonials.js` | 75 | 5.8 KB | Site & season tab: home page testimonials (add, edit, order, remove) |
 | `js/admin-gallery.js` | 80 | 4.3 KB | Site & season tab: home page photo gallery |
-| `js/admin.js` | 235 | 15.0 KB | Site & season and Documents tabs: form, fees and bank details, save, official documents, start-up |
+| `js/admin.js` | 237 | 15.2 KB | Site & season and Documents tabs: form, fees and bank details, save, official documents, start-up |
 | `js/camps-manager.js` | 338 | 21.1 KB | Camps tab: list, camp sheet, archive, JSON backup, save to the site |
 | `js/camps-match.js` | 71 | 4.2 KB | Camps tab: is it the same camp? name/place similarity, renamed camps, duplicates |
 | `js/camps-import.js` | 347 | 24.9 KB | Camps tab: official YCE directory (xlsx) import — parse, review, apply |
@@ -141,6 +142,8 @@
 **`js/upload-limits.js`** — `uploadLimits`
 
 **`js/admin-people.js`** — `distShow` (district coordinators list), `distEdit`, `distNew`, `distCancel`, `distApply` (validate a coordinator), `distRemove` (remove a district), `mdShow` (multiple district number), `mdInput`, `teamForm`, `teamShow` (national team list), `teamEdit`, `teamCancel`, `teamApply` (validate a member), `teamRemove`, `teamMove` (change the order)
+
+**`js/admin-testimonials.js`** — `testiClean`, `testiValues` (values saved in TESTIMONIALS), `testiLoad`, `testiForm`, `testiShow` (testimonials list), `testiNote`, `testiEdit`, `testiCancel`, `testiApply` (validate a testimonial (first name only, no e-mail or number)), `testiRemove` (remove a testimonial), `testiMove` (change the order)
 
 **`js/admin-gallery.js`** — `galShow` (gallery thumbnails), `galMove` (change the order), `galZoom` (full-size preview), `galPick` (add photos (reduced before upload))
 
@@ -165,7 +168,7 @@
 | `js/site-explorer.js` | 316 | 19.3 KB | camp directory: filters with live counts, sorting, table, phone cards |
 | `js/site-map.js` | 209 | 19.2 KB | world map (D3): continents, countries, one dot per camp |
 | `js/site-modal.js` | 112 | 7.7 KB | camp sheet (modal) with its timeline |
-| `js/site-ui.js` | 131 | 7.8 KB | team, payment and district cards, theme, mobile menu — runs init |
+| `js/site-ui.js` | 149 | 8.9 KB | team, payment and district cards, theme, mobile menu — runs init |
 
 **`js/clean-html.js`** — `safeUrl`, `cleanHtml`
 
@@ -184,12 +187,12 @@
 | File | Size | Role |
 |---|---:|---|
 | `camps_data.js` | 76.2 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
-| `districts_data.js` | 6.1 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
+| `districts_data.js` | 8.2 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 53.4 KB | what changed in each version |
+| `CHANGELOG.md` | 54.2 KB | what changed in each version |
 | `yce_form_filler.html` | 13.8 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.0 KB | tracker HTML shell + styles |
-| `yce_admin.html` | 27.8 KB | administration HTML shell: tabs Site & season / Camps / Documents |
+| `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |
 | `yce_camps.html` | 1.0 KB | old camp manager address — redirects to yce_admin.html#camps |
 | `js/toolnav.js` | 1.3 KB | tool menu under the header of every tool page |
 | `css/tools.css` | 6.9 KB | styles shared by the tool pages |
@@ -199,7 +202,7 @@
 | `supabase/vault_hardening_2026_11.sql` | 11.0 KB | one-off upgrade of a vault installed before version 1.39.0 |
 | `docs/VAULT_SETUP.md` | 15.5 KB | vault setup guide (Supabase project, SMTP, GDPR) |
 | `tools/build_assets.py` | 2.2 KB | regenerates js/assets.js |
-| `tools/build_codemap.py` | 24.5 KB | regenerates this visualisation's data and docs/CODE_MAP.md |
+| `tools/build_codemap.py` | 24.9 KB | regenerates this visualisation's data and docs/CODE_MAP.md |
 | `tests/` | 4.0 KB | security & regression tests run by GitHub Actions (npm test) |
 | `documents/` | 4.0 KB | official documents: reference form, Commitment, host-family letter, Commitment template (markers) |
 
@@ -298,12 +301,14 @@
 | `js/zip.js` | `js/xlsx.js` | inflateRaw, unzip |
 | `js/admin-core.js` | `js/admin-people.js` | esc, jsArg, log |
 | `js/admin.js` | `js/admin-people.js` | DIST_EDIT, DIST_W, MD_W, TEAM_EDIT, TEAM_W |
+| `js/admin-core.js` | `js/admin-testimonials.js` | esc, log |
 | `js/admin-core.js` | `js/admin-gallery.js` | esc, getFile, log, putFile |
 | `js/admin.js` | `js/admin-gallery.js` | GAL |
 | `js/admin-core.js` | `js/admin.js` | ON_CONNECT, b64ToUtf8, bufToB64, commitFiles, esc, getFile, initAccess, log, putFile, rawSpan, utf8ToB64 |
 | `js/clean-html.js` | `js/admin.js` | cleanHtml |
 | `js/upload-limits.js` | `js/admin.js` | uploadLimits |
 | `js/admin-people.js` | `js/admin.js` | distShow, mdShow, teamShow |
+| `js/admin-testimonials.js` | `js/admin.js` | testiLoad, testiValues |
 | `js/admin-gallery.js` | `js/admin.js` | galShow |
 | `js/admin-core.js` | `js/camps-manager.js` | ON_CONNECT, b64ToUtf8, commitFiles, esc, getFile, initAccess, log, rawSpan, utf8ToB64 |
 | `js/camps-match.js` | `js/camps-manager.js` | showDuplicates |

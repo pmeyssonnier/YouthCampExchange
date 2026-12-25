@@ -5,6 +5,10 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.43.0 — 2026-12-27
+
+- **Testimonials are managed from the administration.** New *Testimonials* section in the *Site & season* tab: add, edit, reorder (▲ ▼) and remove testimonials (first name, place, message) and set an optional note under the list; they are published with *Save the data*, like the team or the gallery. The administration refuses e-mail addresses, links and phone numbers in a testimonial, warns when the name looks like a first and a last name, and a reminder asks for the agreement of the young person (and of a parent if under 18). The home page reads them from the new `TESTIMONIALS` constant of `districts_data.js` (texts escaped; no testimonial = the section and its menu link are hidden). The ten current testimonials, including the four from Finland, are moved there.
+
 ## 1.42.2 — 2026-12-27
 
 - **Administration: camp changes and the other save button.** The *Save the data* button of the *Site & season* tab does not save the camps (list, ⛔ Full tags…): they are saved from the *Camps* tab with *Save to the site*. Pressing the wrong one only answered « Nothing changed ». Now the *Camps* tab shows « ● unsaved » while camp changes are not saved, the *Site & season* save warns when camp changes are pending (and says so in its « Nothing changed » answer), and its help text names the right button.
