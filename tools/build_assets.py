@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate js/assets.js (embedded templates + build version)
+"""Clean the metadata of documents/ (tools/clean_documents.py), then regenerate js/assets.js (embedded templates + build version)
 and camps.json (plain-JSON export of the season's camp data).
 
 Run from the repository root after changing:
@@ -11,6 +11,11 @@ Both templates are repacked without compression (STORE) so the browser can
 read them without inflating, then embedded as base64.
 """
 import base64, datetime, glob, io, json, re, subprocess, zipfile
+from clean_documents import clean_folder
+
+# public files: author names, employer, folder paths and leftover e-mail links are removed first
+for path in clean_folder():
+    print("personal metadata removed from", path)
 
 def stored_b64(path):
     src = zipfile.ZipFile(path)

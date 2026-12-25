@@ -4,3 +4,4 @@ tests/.fixtures/
 .agents/
 .claude/skills/
 skills-lock.json
+__pycache__/
