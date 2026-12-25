@@ -5,6 +5,11 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.44.0 — 2026-12-25
+
+- **Camps placed on the map.** 76 of the 85 camps now have their coordinates (latitude, longitude), so the country view of the world map shows one point per camp instead of nothing. 72 come from the 2027 QGIS camp map (matched by country, name or place and start date; only the coordinates were taken), 4 from the place written in the camp sheet (Edge Hill University for England, Novi Sad, Hannover, Sydney for the travelling camp Elim). **9 camps have no point yet** because their sheet gives no precise place: Germany (Two Seas, North Sea, Rhine Main, Lions Connect, South Bavaria, Youth Forum), Netherlands Camp 1, Japan MD334, Italy Strade della Storia. A point can be added or corrected in the camp edit card (Latitude / Longitude).
+- **Country view of the map made readable**: the land is lighter, with visible borders, the country bubbles are hidden and the old background land (which did not follow the zoom) is hidden, so the points sit on the right places; clicking a point opens the camp sheet.
+
 ## 1.43.0 — 2026-12-27
 
 - **Testimonials are managed from the administration.** New *Testimonials* section in the *Site & season* tab: add, edit, reorder (▲ ▼) and remove testimonials (first name, place, message) and set an optional note under the list; they are published with *Save the data*, like the team or the gallery. The administration refuses e-mail addresses, links and phone numbers in a testimonial, warns when the name looks like a first and a last name, and a reminder asks for the agreement of the young person (and of a parent if under 18). The home page reads them from the new `TESTIMONIALS` constant of `districts_data.js` (texts escaped; no testimonial = the section and its menu link are hidden). The ten current testimonials, including the four from Finland, are moved there.
