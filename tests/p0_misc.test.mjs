@@ -378,6 +378,13 @@ ok(r.mdy[0] === null && r.mdy[1] === '15-07-2027' && r.mdy[2] === null, 'directo
   ok(!/unsaved/.test(m.before) && /Camps ● unsaved/.test(m.after), 'Camps tab shows a mark while camp changes are unsaved: ' + m.before + ' -> ' + m.after);
   ok(m.hint, 'Site tab: the save hint says that camps are saved from the Camps tab');
 }
+
+// coordonnées des camps (carte publique) : valeurs valides, au moins 70 camps placés, pas de point hors du monde
+{
+  await pg.goto(B + 'index.html'); await pg.waitForTimeout(500);
+  const g = await pg.evaluate(() => { const w = CAMPS.filter(c => c.detail && c.detail.lat != null); return { n: w.length, bad: w.filter(c => !(isFinite(c.detail.lat) && isFinite(c.detail.lon) && Math.abs(c.detail.lat) <= 90 && Math.abs(c.detail.lon) <= 180)).length, strs: w.filter(c => typeof c.detail.lat !== 'number' || typeof c.detail.lon !== 'number').length }; });
+  ok(g.n >= 70 && g.bad === 0 && g.strs === 0, 'camp coordinates: ' + g.n + ' camps placed, all numeric and in range');
+}
 ok(!errs.length, 'no page errors: ' + errs.join(' | '));
 console.log(`\n${pass} passed, ${fail} failed`);
 await br.close(); srv.close(); process.exit(fail ? 1 : 0);

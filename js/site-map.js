@@ -33,7 +33,7 @@ function initMap(){
   mapSvg.append('path').datum(d3.geoGraticule()()).attr('d',d3.geoPath().projection(mapProjection)).attr('fill','none').attr('stroke','#1a3050').attr('stroke-width',0.4);
   mapG=mapSvg.append('g');
   fetch('vendor/world-atlas-2.0.2-countries-110m.json').then(r=>r.json()).then(world=>{
-    mapG.append('path').datum(topojson.feature(world,world.objects.land)).attr('d',d3.geoPath().projection(mapProjection)).attr('fill','#0e2040');
+    mapG.append('path').attr('class','land-base').datum(topojson.feature(world,world.objects.land)).attr('d',d3.geoPath().projection(mapProjection)).attr('fill','#0e2040');
     mapG.selectAll('.country').data(topojson.feature(world,world.objects.countries).features).join('path')
       .attr('class','country').attr('d',d3.geoPath().projection(mapProjection)).attr('fill','#112840').attr('stroke','#1e3a5a').attr('stroke-width',0.3);
     renderWorldBubbles();renderLegend();
@@ -61,6 +61,7 @@ function renderWorldBubbles(){
 }
 
 function zoomContinent(cont){
+  mapG.select('.land-base').attr('opacity',0); // la terre de fond ne suit pas le zoom : elle ne sert qu'en vue monde
   mapView='continent';currentContinent=cont;
   document.getElementById('back-btn').style.display='block';document.getElementById('back-btn').textContent='← World';
   document.getElementById('crumb-c').style.display='';document.getElementById('crumb-cn').textContent=cont;
@@ -111,6 +112,7 @@ function renderCountryBubbles(cont,proj){
 }
 
 function zoomCountry(country){
+  mapG.select('.land-base').attr('opacity',0);
   currentCountry=country;mapView='country';
   document.getElementById('back-btn').style.display='block';document.getElementById('back-btn').textContent=`← ${currentContinent}`;
   document.getElementById('crumb-k').style.display='';document.getElementById('crumb-kn').textContent=country;
@@ -119,23 +121,10 @@ function zoomCountry(country){
   const zoom=COUNTRY_ZOOM[country];const vb=mapSvg.attr('viewBox').split(' ');const w=+vb[2],h=+vb[3];
   const newProj=d3.geoNaturalEarth1().scale(zoom?zoom.scale:1000).center(zoom?zoom.center:COUNTRY_COORDS[country]||[0,0]).translate([w/2,h/2]);
   const newPath=d3.geoPath().projection(newProj);currentCountryProj=newProj;
-  mapG.selectAll('.country').transition().duration(700).attr('d',newPath);
-  mapG.selectAll('.ctry-bubble').transition().duration(400).attr('opacity',function(){
-    const txt=d3.select(this).selectAll('text').nodes();
-    const lbl=txt.length>1?txt[txt.length-1].textContent:'';
-    return lbl===country?1:0.25;
-  });
-  setTimeout(()=>{
-    const coords=COUNTRY_COORDS[country];
-    if(coords){
-      const[nx,ny]=newProj(coords);
-      mapG.selectAll('.ctry-bubble').filter(function(){
-        const txt=d3.select(this).selectAll('text').nodes();
-        return txt.length>1&&txt[txt.length-1].textContent===country;
-      }).transition().duration(500).attr('transform',`translate(${nx-(currentContProj?currentContProj(coords)[0]:nx)},${ny-(currentContProj?currentContProj(coords)[1]:ny)})`);
-    }
-    showCountryCamps(country);
-  },750);
+  // vue pays : la terre est éclaircie et les bulles de pays disparaissent, pour qu'on voie les points des camps
+  mapG.selectAll('.country').transition().duration(700).attr('d',newPath).attr('fill','#173a5e').attr('stroke','#3d6c9c').attr('stroke-width',0.8);
+  mapG.selectAll('.ctry-bubble').transition().duration(400).attr('opacity',0);
+  setTimeout(()=>showCountryCamps(country),750);
 }
 
 function showCountryCamps(country){
@@ -179,7 +168,7 @@ function goBack(){
     const zoom=CONT_ZOOM[currentContinent];const vb=mapSvg.attr('viewBox').split(' ');const w=+vb[2],h=+vb[3];
     const contProj=d3.geoNaturalEarth1().scale(zoom?zoom.scale:w/6.5).center(zoom?zoom.center:[0,0]).translate([w/2,h/2]);
     const contPath=d3.geoPath().projection(contProj);currentContProj=contProj;
-    mapG.selectAll('.country').transition().duration(600).attr('d',contPath);
+    mapG.selectAll('.country').transition().duration(600).attr('d',contPath).attr('fill','#112840').attr('stroke','#1e3a5a').attr('stroke-width',0.3);
     mapG.selectAll('.ctry-bubble').transition().duration(300).attr('opacity',1).attr('transform','');
   } else {zoomWorld();}
 }
@@ -187,6 +176,7 @@ function goBack(){
 function zoomContFromCrumb(){if(mapView==='country'){closeCountryPanel();goBack();}}
 
 function zoomWorld(){
+  mapG.select('.land-base').attr('opacity',1);
   closeCountryPanel();clearCampDots();mapView='world';currentContinent=null;currentCountry=null;currentContProj=null;
   document.getElementById('back-btn').style.display='none';
   document.getElementById('crumb-c').style.display='none';document.getElementById('crumb-k').style.display='none';
@@ -194,7 +184,7 @@ function zoomWorld(){
   document.getElementById('map-hint').textContent='Click a bubble to drill down';
   const vb=mapSvg.attr('viewBox').split(' ');const w=+vb[2],h=+vb[3];
   const baseProj=d3.geoNaturalEarth1().scale(w/6.5).translate([w/2,h/2]);
-  mapG.selectAll('.country').transition().duration(650).attr('d',d3.geoPath().projection(baseProj));
+  mapG.selectAll('.country').transition().duration(650).attr('d',d3.geoPath().projection(baseProj)).attr('fill','#112840').attr('stroke','#1e3a5a').attr('stroke-width',0.3);
   mapG.selectAll('.ctry-bubble').transition().duration(250).attr('opacity',0).remove();
   setTimeout(()=>renderWorldBubbles(),700);
 }
