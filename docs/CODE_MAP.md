@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `8b64f40`, 2026-12-25 11:57 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `aaf7e1b`, 2026-12-25 12:03 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -19,11 +19,11 @@
 | File | Role |
 |---|---|
 | index.html (388 ln, 27.8 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
-| css/site.css (468 ln, 37.7 KB) | site + explorer + map + modal styles, light/dark, responsive |
-| js/site-data.js (103 ln, 7.4 KB) | date helpers, CAMPS enrichment, season stats, HTML escaping (esc / jsArg / safeUrl / cleanHtml) |
+| css/site.css (470 ln, 37.8 KB) | site + explorer + map + modal styles, light/dark, responsive |
+| js/site-data.js (103 ln, 7.5 KB) | date helpers, CAMPS enrichment, season stats, HTML escaping (esc / jsArg / safeUrl / cleanHtml) |
 | js/site-explorer.js (316 ln, 19.3 KB) | directory: getFiltered/getSorted/renderTable + all filters, tabs |
 | js/site-map.js (209 ln, 19.2 KB) | world map (D3): initMap/renderWorldBubbles/zoomContinent/zoomCountry/showCountryCamps |
-| js/site-modal.js (112 ln, 7.6 KB) | camp detail modal: showCampDetail/buildTimeline |
+| js/site-modal.js (112 ln, 7.7 KB) | camp detail modal: showCampDetail/buildTimeline |
 | js/site-ui.js (131 ln, 7.8 KB) | theme toggle, mobile nav, scroll-reveal, Belgium teaser — runs init |
 
 ## Form filler modules
@@ -124,7 +124,7 @@
 | `js/admin-people.js` | 117 | 8.4 KB | Site & season tab: district coordinators, multiple district number, national team |
 | `js/admin-gallery.js` | 80 | 4.3 KB | Site & season tab: home page photo gallery |
 | `js/admin.js` | 232 | 14.5 KB | Site & season and Documents tabs: form, fees and bank details, save, official documents, start-up |
-| `js/camps-manager.js` | 327 | 20.1 KB | Camps tab: list, camp sheet, archive, JSON backup, save to the site |
+| `js/camps-manager.js` | 336 | 20.8 KB | Camps tab: list, camp sheet, archive, JSON backup, save to the site |
 | `js/camps-match.js` | 71 | 4.2 KB | Camps tab: is it the same camp? name/place similarity, renamed camps, duplicates |
 | `js/camps-import.js` | 347 | 24.9 KB | Camps tab: official YCE directory (xlsx) import — parse, review, apply |
 | `js/camps-geo.js` | 77 | 4.5 KB | Camps tab: map coordinates from a NextGIS GeoJSON export |
@@ -146,7 +146,7 @@
 
 **`js/admin.js`** — `limShow` (attachment size limits fields), `limValues`, `fillForm` (show the site data in the form), `ibanOk` (IBAN checksum), `paymentValues` (fee and bank details from the form), `upsertConst` (set a constant in a data file), `updPaths`, `buildDistrictsLiteral` (DISTRICTS block as written in the file), `saveData` (save season, coordinators, home page in one commit), `uploadPick` (replace an official document), `parseSiteData` (read camps_data.js / districts_data.js as text), `annMode` (announcement: edit / preview)
 
-**`js/camps-manager.js`** — `markDirty` (unsaved changes flag), `updSave`, `simple` (lower case, no accents, letters and digits only), `seasonOf` (YCE season of a camp (September to August)), `dmyKey`, `setSort` (column sort), `setContinent`, `setView`, `render` (camp table (search, continent, sort)), `fldHtml`, `editIndex` (position of the open sheet's camp (followed by object)), `openEdit` (open a camp sheet), `newCamp` (empty sheet), `deleteEditing` (delete the open camp), `closeEdit`, `gv`, `saveEdit` (validate and apply the sheet), `today`, `archiveCamp` (move to the archive), `restoreCamp` (back from the archive), `deleteCamp`, `exportJson` (JSON backup), `jsonPick` (restore a JSON backup), `validDmy` (real calendar date check), `stampUpdated`, `saveSite` (write camps_data.js + camps_archive.json in one commit)
+**`js/camps-manager.js`** — `markDirty` (unsaved changes flag), `updSave`, `simple` (lower case, no accents, letters and digits only), `seasonOf` (YCE season of a camp (September to August)), `dmyKey`, `setSort` (column sort), `setContinent`, `setView`, `render` (camp table (search, continent, sort)), `fldHtml`, `editIndex` (position of the open sheet's camp (followed by object)), `openEdit` (open a camp sheet), `newCamp` (empty sheet), `deleteEditing` (delete the open camp), `closeEdit`, `gv`, `saveEdit` (validate and apply the sheet), `today`, `archiveCamp` (move to the archive), `restoreCamp` (back from the archive), `deleteCamp`, `exportJson` (JSON backup), `jsonPick` (restore a JSON backup), `validDmy` (real calendar date check), `toggleFull`, `stampUpdated`, `saveSite` (write camps_data.js + camps_archive.json in one commit)
 
 **`js/camps-match.js`** — `sim` (bigram similarity of two texts (0 to 1)), `stripNoise` (drop years and words like Lions / camp / YCE), `factsOf` (facts of a saved camp used for matching), `factsOfT` (same facts for a directory line), `alike` (same camp? returns the reason (exact, same dates and place, …)), `likeness` (similarity percentage of two sheets), `matchCamp` (find a directory camp in a list), `findDuplicates` (possible duplicate pairs), `showDuplicates` (🔎 Check duplicates list)
 
@@ -161,10 +161,10 @@
 | Module | Lines | Size | Role |
 |---|---:|---:|---|
 | `js/clean-html.js` | 32 | 1.7 KB | cleanHtml: the few formatting tags allowed in customisable texts — shared |
-| `js/site-data.js` | 103 | 7.4 KB | date helpers, CAMPS enrichment, season stats, HTML escaping |
+| `js/site-data.js` | 103 | 7.5 KB | date helpers, CAMPS enrichment, season stats, HTML escaping |
 | `js/site-explorer.js` | 316 | 19.3 KB | camp directory: filters with live counts, sorting, table, phone cards |
 | `js/site-map.js` | 209 | 19.2 KB | world map (D3): continents, countries, one dot per camp |
-| `js/site-modal.js` | 112 | 7.6 KB | camp sheet (modal) with its timeline |
+| `js/site-modal.js` | 112 | 7.7 KB | camp sheet (modal) with its timeline |
 | `js/site-ui.js` | 131 | 7.8 KB | team, payment and district cards, theme, mobile menu — runs init |
 
 **`js/clean-html.js`** — `safeUrl`, `cleanHtml`
@@ -186,7 +186,7 @@
 | `camps_data.js` | 76.2 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
 | `districts_data.js` | 6.1 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 50.5 KB | what changed in each version |
+| `CHANGELOG.md` | 50.9 KB | what changed in each version |
 | `yce_form_filler.html` | 13.8 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.0 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 27.7 KB | administration HTML shell: tabs Site & season / Camps / Documents |

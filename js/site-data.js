@@ -70,8 +70,8 @@ const COUNTRY_ISO={'Argentina':['AR'],'Australia':['AU'],'Austria':['AT'],'Bangl
 function countryFlag(country){const cc=COUNTRY_ISO[country];return cc?cc.map(function(c){return String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65,0x1F1E6+c.charCodeAt(1)-65);}).join(''):'';}
 // espace insécable entre le drapeau et le nom : le drapeau ne reste pas seul en bout de ligne
 function flagged(country){const f=countryFlag(country);return (f?f+'\u00A0':'')+esc(country);}
-// puces « type de camp » des listes : ♿ Inclusion et ❄ Winter (champs inclusive et winter)
-function typeChips(c){return (c.inclusive?'<span class="cc-chip cc-incl">♿ Inclusion</span>':'')+(c.winter?'<span class="cc-chip cc-winter">❄ Winter</span>':'');}
+// puces des listes : ⛔ Full (champ full : camp complet), ♿ Inclusion et ❄ Winter (champs inclusive et winter)
+function typeChips(c){return (c.full?'<span class="cc-chip cc-full" title="No places left">⛔ Full</span>':'')+(c.inclusive?'<span class="cc-chip cc-incl">♿ Inclusion</span>':'')+(c.winter?'<span class="cc-chip cc-winter">❄ Winter</span>':'');}
 // la puce / le filtre « saison » n'ont de sens que si plusieurs saisons coexistent (camps de la saison précédente encore actifs)
 const MULTI_SEASON=new Set(CAMPS.map(c=>c.season).filter(Boolean)).size>1;
 // périodes d'un camp (accueil en famille, 2e accueil, camp), en lignes de dates classées par date de début
