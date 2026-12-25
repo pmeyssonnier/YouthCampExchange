@@ -2,7 +2,7 @@
 
 Web platform of the **Lions Clubs International Youth Camp & Exchange (YCE) programme for MD 112 Belgium** (districts A · B · C · D). The YCE programme has two major parts: international exchanges (typically 4–6 weeks, hosted by families with sponsor and host clubs) and international camps (1–2 weeks, run by the hosting Lions clubs).
 
-Everything is served as **static pages** from GitHub Pages: no server of our own, no account needed to apply. All processing happens in the visitor's browser and personal data never leaves it — files are generated locally. The only exception is the **application vault** (Supabase, hosted in the EU), where candidates upload their ZIP and every approval takes place.
+Everything is served as **static pages** from GitHub Pages: no server of our own, and no account to fill in the form. All processing happens in the visitor's browser and personal data never leaves it — files are generated locally. The only exception is the **application vault** (Supabase, hosted in the EU), where candidates upload their ZIP and every approval takes place; it is opened with a sign-in link sent to the person's e-mail address.
 
 Current version: see [`CHANGELOG.md`](CHANGELOG.md) — the number is also shown in the site footer and in the header of every tool page.
 
@@ -17,24 +17,51 @@ Current version: see [`CHANGELOG.md`](CHANGELOG.md) — the number is also shown
 | `yce_form_filler.html?admin` | District coordinators | Unlocks the admin tools (see below) |
 | `yce_tracker.html` | District coordinators | **Applications tracker**: drop the received files, get a live status table + CSV export |
 | `yce_vault.html` | Everyone involved in a file | **Application vault** (optional): one central copy of each file, sign-off workflow, retention — see [`docs/VAULT_SETUP.md`](docs/VAULT_SETUP.md) |
-| `yce_admin.html` | Site administrator | **Administration**, one token and one passphrase for three tabs — **Site & season**: season/year, district coordinators, home-page banner, photo gallery · **Camps** (`#camps`): import the official LCI directory (xlsx) with a reviewed merge, edit every camp, JSON backup/restore, archive old camps · **Documents**: official documents — committed straight to GitHub. The old `yce_camps.html` address opens the Camps tab |
+| `yce_admin.html` | Site administrator | **Administration**, one token and one passphrase for three tabs — **Site & season**: season/year, district coordinators, home-page banner, photo gallery · **Camps** (`#camps`): import the official LCI directory (xlsx) with a reviewed merge, edit every camp, mark a camp **full** (⛔ button per camp), JSON backup/restore, archive old camps · **Documents**: official documents — committed straight to GitHub. The old `yce_camps.html` address opens the Camps tab |
 
 Every tool page shows a menu under its header (site, form filler, tracker, vault, administration); the candidate and club-president screens of the form only show the link back to the site. The site footer links to the staff tools.
 
+## How to apply — the candidate's journey
+
+This is the path a candidate follows today. The public site's *How to apply* section ([`index.html`](index.html)) and this README must tell the same story; when the process changes, update both.
+
+| # | Who | What | Where |
+|---|---|---|---|
+| 1 | Candidate | **Choose camps** in the explorer (filters, map). A red **⛔ Full** tag means the camp has no places left; the line *Camp list updated on …* shows how fresh the list is; each sheet shows the application deadline. Contact details of the camps are **not public** — they are kept for the district coordinators. | `index.html` |
+| 2 | Candidate | **Find a sponsoring Lions club** (its president signs later) and **contact the district coordinator** (cards at the bottom of the *How to apply* section). Not sure of the district? Ask the sponsoring club. | `index.html` |
+| 3 | Candidate | **Pay the administration fee** (amount, IBAN and communication on the site; non-refundable) and keep the proof as PDF or JPEG — it is one of the attachments. | bank |
+| 4 | Candidate (+ parent) | **Fill in the application form online** (`yce_form_filler.html?district=<code>`, the link of the district card): about 85 fields, all in English, on a computer. **🔎 Check missing fields** lists what is still empty — key fields, attachments, signatures, the reciprocity commitment — and the e-mail addresses and phone numbers written in a wrong format (the number of digits is checked against the country code); a tap on a line goes to the field. Attach the pass photo, the payment proof, the passport or ID scan (passport if a choice is outside Europe, *scan will follow* if it is being renewed) and the completed host-family letter. **Sign on screen** (applicant and parent/guardian) and **validate the Commitment to Reciprocity**. | `yce_form_filler.html` |
+| 5 | Candidate | **⬇ Generate the file**: one ZIP, `Dossier_YCE_<year>_<MD><district>_<Name>_<First>.zip`, downloaded to the device. Nothing has left the browser yet. | `yce_form_filler.html` |
+| 6 | Candidate | **Open the vault and start the application** (button *🔐 Upload to the application vault*): name, birth date, season, district, sponsoring club, **club president's e-mail** and **parent / guardian e-mail** (required under 18), consent to the data-protection notice; then upload the ZIP. | `yce_vault.html` |
+| 7 | Parent / guardian (minors) | Opens the file through the e-mailed sign-in link and **approves** it. | `yce_vault.html` |
+| 8 | Club president | Sees a **redacted copy** (no health, religion or identity document) and **signs** — or counter-signs by hand with `?sign=club` and returns the ZIP. | `yce_vault.html` |
+| 9 | District coordinator | Checks the file (tracker or vault), **validates** it and passes it on. | `yce_vault.html`, `yce_tracker.html` |
+| 10 | National team | **Validates** and sends the file to the host country; the status then becomes *accepted* or *refused* and the candidate sees it in the vault. | `yce_vault.html` |
+
+Things that are easy to miss:
+
+- **Who warns whom.** The automatic e-mails of the vault (`VAULT_AUTO_EMAIL` in `districts_data.js`) are **off** for now: after each step the file page offers a pre-filled e-mail (`mailto:`) to the next person, who then signs in with the e-mail address entered at step 6. If a parent or president says they received nothing, check that address first.
+- **Everything in English, completed on a computer** — handwritten forms are not accepted.
+- **Apply early**: some camps have their own deadline (see the camp sheet) and popular camps become **Full**. A deadline marked *to be verified* on a camp comes from a flyer of the previous season and is not yet confirmed by the organiser.
+- **Retention**: the file is kept 2 years after the season, then deleted (90 days after a refusal).
+- The old way — e-mailing the Excel file and the PDF of page 4 — is no longer the process; the blank Excel form stays downloadable from each district card.
+
 ## The camp explorer
 
-The public site lists every camp of the season with filters on **season, continent, country, state / province, age and presence period (month / fortnight / week, empty periods hidden)**, in a table or on a **D3 world map** that follows the same filters. Continent, country and state filters are collapsible lists. On a phone (≤ 900 px) the filters open in a **side drawer**, and active filters show as removable chips. Each camp opens a detail window with its dates, ages, fee and links. Camp names are displayed in title case; the non-refundable fee warning and the Belgian camps stand out.
+The public site lists every camp of the season with filters on **season, continent, country, state / province, age and presence period (month / fortnight / week, empty periods hidden)**, in a table or on a **D3 world map** that follows the same filters. Continent, country and state filters are collapsible lists. On a phone (≤ 900 px) the filters open in a **side drawer**, and active filters show as removable chips. Each camp opens a detail window with its dates (in English), ages, fee, application deadline and website; the **contact details are not shown** on the page — they are reserved for the district coordinators (they remain in the camp data files, `camps_data.js` and `camps.json`, which are readable in the public repository). Camps are tagged **⛔ Full** (no places left, set by an administrator), **♿ Inclusion** and **❄ Winter**; the counts on the filter chips follow the other filters; the list can be sorted by country, name, date or price (non-euro fees converted indicatively, only for the order). *Camp list updated on …* shows the date of the last change of the list. Camp names are displayed in title case; the non-refundable fee warning and the Belgian camps stand out.
 
 ## The application form filler
 
-Opened from the site with `?district=<code>` (a letter, or up to 4 letters/digits such as `CC` or `A1`, as declared in the administration), it loads the **single reference form** and stamps the district into it (header letter and YCE coordinator name/e-mail/mobile, from the `DISTRICTS` constant in `districts_data.js` — the only cells that ever differed between the four district files). The candidate fills ~85 fields with proper controls (date pickers, Yes/No pill buttons, camp choices suggested from the season's camp list, international phone-number normalisation `+32 …`, conditional fields shown only when relevant), attaches the required documents and signs on screen.
+Opened from the site with `?district=<code>` (a letter, or up to 4 letters/digits such as `CC` or `A1`, as declared in the administration), it loads the **single reference form** and stamps the district into it (header letter and YCE coordinator name/e-mail/mobile, from the `DISTRICTS` constant in `districts_data.js` — the only cells that ever differed between the four district files). The candidate fills ~85 fields with proper controls (date pickers, Yes/No pill buttons, camp choices suggested from the season's camp list, international phone-number normalisation `+32 …` with the number of digits checked against the country code, e-mail format check, conditional fields shown only when relevant), attaches the required documents and signs on screen.
 
 **Identity document**: a **passport** scan is required when one of the camp choices is outside Europe (the United Kingdom also counts as passport-only); otherwise the **identity card** is enough. When the passport is being renewed, the candidate ticks *scan will follow* and sends it later.
 
-**Generating the file** inserts every answer into the genuine `.xlsx` (formatting, logos and formulas fully preserved — age, signature names and footer are recomputed by Excel) and downloads the complete application file as **one ZIP archive** — the single file the candidate uploads to the vault — `Dossier_YCE_2026_112X_Name_Firstname.zip` containing:
+**🔎 Check missing fields** (next to *Clear form*) lists what is missing, grouped by section — key fields, attachments, signatures, the commitment — and the wrongly written e-mails and phone numbers; the other empty fields (optional or conditional) are folded below. An invalid phone number or e-mail address also blocks the generation. The *fields completed* counter and the list come from the same function.
 
-- `Application_form_2026_112X_….xlsx` — the official form, with the applicant & parent signatures pasted as images on their signature rows
-- `Commitment_to_Reciprocity_2026_112X_….docx` — the reciprocity contract, read and validated in-form, generated with the candidate's name, date and signatures (an invisible slot is kept for the club chairman)
+**Generating the file** inserts every answer into the genuine `.xlsx` (formatting, logos and formulas fully preserved — age, signature names and footer are recomputed by Excel) and downloads the complete application file as **one ZIP archive** — the single file the candidate uploads to the vault — `Dossier_YCE_<year>_112X_Name_Firstname.zip` containing:
+
+- `Application_form_<year>_112X_….xlsx` — the official form, with the applicant & parent signatures pasted as images on their signature rows
+- `Commitment_to_Reciprocity_<year>_112X_….docx` — the reciprocity contract, read and validated in-form, generated with the candidate's name, date and signatures (an invisible slot is kept for the club chairman)
 - `Pass_photo_…`, `Payment_proof_…`, `Letter_to_Host_Family_…` and `ID_document_…` — the uploaded attachments (photo, payment proof, completed "Dear Host Family" letter, passport or ID card scan), renamed consistently; when the scan will follow, an `ID_document_TO_FOLLOW_….txt` note takes its place
 
 Entries are saved automatically in the browser (survive a refresh; erased after 30 days without change, or at once with "Clear form"). The ID scan is never kept in the browser. A button then opens the **application vault** (`yce_vault.html`), where the candidate uploads that ZIP: it goes from there to the parent (minors), the club president, the district coordinator and the national team — no file is sent by e-mail.
@@ -57,7 +84,7 @@ Entries are saved automatically in the browser (survive a refresh; erased after 
 
 The coordinator drops the files received from candidates — a whole **.zip** at once (e.g. the "download all attachments" archive from the mailbox; forms are processed first so the other pieces attach correctly) or individual files, several candidates at a time:
 
-- each **application form** creates/updates a row: identity, age on 01/07/2026, club, contacts, camp choices, presence of the three on-form signatures, completeness of 27 key fields (missing ones listed)
+- each **application form** creates/updates a row: identity, age on 1 July of the camp year, club, contacts, camp choices, presence of the three on-form signatures, completeness of 27 key fields (missing ones listed)
 - **Commitment** documents are matched by name, with club counter-signature detection
 - **photos**, **payment proofs**, **host-family letters** and **passport / ID scans** tick their boxes (⏳ when the scan is announced to follow; the file is only *complete* once the scan is in)
 
@@ -191,7 +218,7 @@ On connection the page reloads the current data from GitHub, so a stale browser 
 can never overwrite recent changes. From the page you can change the season label and camp year, manage the districts and
 their YCE coordinators — list with an Edit button per district, add or remove a district (form stamping,
 site cards, tracker filters and e-mails follow) —, set the multiple district number (MD, used in district badges, team titles, the form and file names), edit the national team (National Commission and Outgoing Secretaries, same list editor) and the administration fee with the bank details (IBAN check digits verified) — manage the camp list in the
-Camps tab, edit the home-page announcement banner, manage the animated
+Camps tab (the *Camp list updated on …* date of the site is rewritten at each save that changes the camps), edit the home-page announcement banner, manage the animated
 photo gallery (large previews, reordering; images are resized and committed to `assets/gallery/`), and upload
 new official documents (reference form, Commitment,
 host-family letter, generation template). Every save is **one atomic commit** on `main` (all files or nothing; a file changed on GitHub in the meantime is never overwritten); the
