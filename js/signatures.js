@@ -44,8 +44,10 @@ function sigUpload(k,inp){
         d.value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");}
       upd();
     };
+    img.onerror=function(){setStatus("⚠ Signature: this file is not a readable image.",true);};
     img.src=r.result;
   };
+  r.onerror=function(){setStatus("⚠ Signature: this file could not be read.",true);};
   r.readAsDataURL(file);
   inp.value="";
 }

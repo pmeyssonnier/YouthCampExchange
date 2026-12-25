@@ -17,6 +17,7 @@ function geoPick(inp){
     catch(e){log("Coordinates import failed: "+esc(e.message),"err");}
     finally{inp.value="";}
   };
+  r.onerror=function(){inp.value="";log("Coordinates import failed: "+esc(f.name)+" could not be read.","err");};
   r.readAsText(f);
 }
 function geoPoints(gj){

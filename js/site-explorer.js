@@ -114,8 +114,11 @@ function getSorted(arr){
 
 function sortBy(col){
   if(sortCol===col)sortDir*=-1;else{sortCol=col;sortDir=1;}
-  document.querySelectorAll('th').forEach(th=>{th.classList.remove('asc','desc');if(th.dataset.c===col)th.classList.add(sortDir===1?'asc':'desc');});
-  renderTable();
+  markSort();renderTable();
+}
+// flèche de tri dans l'en-tête du tableau (partagée avec le tri du téléphone)
+function markSort(){
+  document.querySelectorAll('th').forEach(th=>{th.classList.remove('asc','desc');if(th.dataset.c===sortCol)th.classList.add(sortDir===1?'asc':'desc');});
 }
 
 function renderTable(){
@@ -159,8 +162,8 @@ function renderMobileSort(filtered){
   sel.innerHTML=(cur?'':'<option value="" selected>Sort by…</option>')+opts.map(o=>`<option value="${o[0]}"${o[0]===cur?' selected':''}>${o[1]}</option>`).join('');
   const d=document.getElementById('m-sortdir');if(d){d.textContent=sortDir===1?'↑':'↓';d.hidden=!cur;d.title=sortDir===1?'Ascending':'Descending';}
 }
-function mobileSort(v){if(!v)return;sortCol=v;sortDir=1;renderTable();}
-function mobileSortDir(){sortDir*=-1;renderTable();}
+function mobileSort(v){if(!v)return;sortCol=v;sortDir=1;markSort();renderTable();}
+function mobileSortDir(){sortDir*=-1;markSort();renderTable();}
 function renderMobileCards(filtered){
   renderMobileSort(filtered);
   const mc=document.getElementById('m-cards');if(!mc)return;

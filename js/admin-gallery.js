@@ -51,8 +51,11 @@ function galPick(inp){
   const f=inp.files[0];if(!f)return;
   const fn=document.getElementById("gal-fname");
   const r=new FileReader();
+  const bad=function(){fn.textContent="\u2716 "+f.name+" failed";log("Gallery upload failed: "+esc(f.name)+" could not be read as an image.","err");};
+  r.onerror=bad;
   r.onload=function(){
     const img=new Image();
+    img.onerror=bad;
     img.onload=async function(){
       const MAX=1200,k=Math.min(1,MAX/Math.max(img.width,img.height));
       const cv=document.createElement("canvas");

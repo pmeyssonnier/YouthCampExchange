@@ -129,7 +129,7 @@ async function saveData(){
     const cur=await getFile("camps_data.js");
     if(!cur)throw new Error("camps_data.js not found on main");
     let src=b64ToUtf8(cur.content);
-    src=src.replace(/const SEASON = "[^"]*";/,'const SEASON = "'+season.replace(/"/g,"'")+'";');
+    src=src.replace(/const SEASON = "[^"]*";/,function(){return 'const SEASON = "'+season.replace(/\\/g,"").replace(/"/g,"'")+'";';});
     src=src.replace(/const YEAR = "[^"]*";/,'const YEAR = "'+year+'";');
     // districts_data.js : données propres à ce déploiement (coordinateurs) — SITE_REPO préservé
     const curD=await getFile("districts_data.js");
@@ -179,6 +179,10 @@ function uploadPick(inp,kind){
       if(fn)fn.textContent="\u2716 "+f.name+" \u2014 failed";
       log("Upload of "+esc(path)+" failed: "+esc(e.message),"err");
     }
+  };
+  r.onerror=function(){
+    if(fn)fn.textContent="\u2716 "+f.name+" \u2014 failed";
+    log("Upload of "+esc(path)+" failed: "+esc(f.name)+" could not be read.","err");
   };
   r.readAsArrayBuffer(f);
   inp.value="";

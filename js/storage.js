@@ -29,7 +29,7 @@ function saveDraft(){
       v[f.ref]=el.value;t[f.ref]=el.dataset.tpl||"";
     });});
     const sg={};
-    Object.keys(SIGS).forEach(function(k){if(SIGS[k].ink)sg[k]=SIGS[k].cv.toDataURL("image/png");});
+    Object.keys(SIGS).forEach(function(k){if(SIGS[k].ink){sg[k]=SIGS[k].cv.toDataURL("image/png");saveWarn("sig-"+k,"");}});
     const au={};
     ["G20","G22"].forEach(function(r){const el=document.getElementById("f-"+r);
       if(el&&el.dataset.auto==="1")au[r]=1;});
@@ -163,12 +163,12 @@ function restoreDraftText(){
     if(d.p&&d.p.d){PHOTO.dataUrl=d.p.d;PHOTO.w=d.p.w;PHOTO.h=d.p.h;photoShow();}
     if(d.cm&&d.cm.d){COMMIT.agreed=true;COMMIT.date=d.cm.d;commitShow();}
     if(d.pay&&d.pay.d){PAY.dataUrl=d.pay.d;PAY.name=d.pay.n;PAY.ext=d.pay.e;payShow();}
-    if(d.lt&&d.lt.d){LETTER.dataUrl=d.lt.d;LETTER.name=d.lt.n;LETTER.ext=d.lt.e;letterShow();}
     if(d.idl){IDLATER=true;idShow();}
     Object.keys(d.s||{}).forEach(function(k){
       const st=SIGS[k];if(!st||!d.s[k])return;
       const img=new Image();
       img.onload=function(){st.ctx.drawImage(img,0,0);st.ink=true;upd();};
+      img.onerror=function(){saveWarn("sig-"+k,"A signature saved in this browser could not be read: please sign again.");};
       img.src=d.s[k];
     });
     return true;

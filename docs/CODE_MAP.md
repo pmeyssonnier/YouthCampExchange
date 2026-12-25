@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `7c0a4c3`, 2026-12-25 22:52 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `a0f8fea`, 2026-12-25 22:54 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -21,7 +21,7 @@
 | index.html (381 ln, 26.9 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
 | css/site.css (475 ln, 38.1 KB) | site + explorer + map + modal styles, light/dark, responsive |
 | js/site-data.js (103 ln, 7.5 KB) | date helpers, CAMPS enrichment, season stats, HTML escaping (esc / jsArg / safeUrl / cleanHtml) |
-| js/site-explorer.js (316 ln, 19.3 KB) | directory: getFiltered/getSorted/renderTable + all filters, tabs |
+| js/site-explorer.js (319 ln, 19.5 KB) | directory: getFiltered/getSorted/renderTable + all filters, tabs |
 | js/site-map.js (238 ln, 21.9 KB) | world map (D3): initMap/renderWorldBubbles/zoomContinent/zoomCountry/showCountryCamps |
 | js/site-modal.js (112 ln, 7.7 KB) | camp detail modal: showCampDetail/buildTimeline |
 | js/site-ui.js (149 ln, 8.9 KB) | theme toggle, mobile nav, scroll-reveal, Belgium teaser — runs init |
@@ -32,12 +32,12 @@
 |---|---:|---:|---|
 | `js/assets.js` | 6 | 503.7 KB | GENERATED — embedded templates (base64) + build version |
 | `js/zip.js` | 126 | 7.5 KB | bounded ZIP reading (limits against booby-trapped archives) — shared |
-| `js/xlsx.js` | 258 | 13.0 KB | ZIP writing + workbook cell read/write |
-| `js/docx.js` | 173 | 9.5 KB | Commitment: text, validation, signed Word generation |
-| `js/signatures.js` | 141 | 7.5 KB | signature pads + pasting signatures into the workbook |
-| `js/attachments.js` | 179 | 9.6 KB | pass photo & payment proof |
+| `js/xlsx.js` | 260 | 13.1 KB | ZIP writing + workbook cell read/write |
+| `js/docx.js` | 174 | 9.6 KB | Commitment: text, validation, signed Word generation |
+| `js/signatures.js` | 143 | 7.7 KB | signature pads + pasting signatures into the workbook |
+| `js/attachments.js` | 184 | 10.1 KB | pass photo & payment proof |
 | `js/storage.js` | 195 | 9.9 KB | local draft persistence |
-| `js/club-signing.js` | 84 | 4.7 KB | ?sign=club remote counter-signing |
+| `js/club-signing.js` | 86 | 4.8 KB | ?sign=club remote counter-signing |
 | `js/sections.js` | 164 | 10.5 KB | declarative form definition (SECTIONS, camps list, mode flags) |
 | `js/country.js` | 129 | 6.8 KB | default country, dial codes, phone normalisation |
 | `js/render.js` | 323 | 19.1 KB | section/widget rendering, X-groups, counter |
@@ -69,7 +69,7 @@
 |---|---:|---:|---|
 | `js/zip.js` | 126 | 7.5 KB | bounded ZIP reading (limits against booby-trapped archives) — shared |
 | `js/tracker-storage.js` | 37 | 1.7 KB | rows + localStorage persistence |
-| `js/tracker-parser.js` | 158 | 9.1 KB | file ingestion: zip, xlsx forms, commitment, attachments |
+| `js/tracker-parser.js` | 158 | 9.2 KB | file ingestion: zip, xlsx forms, commitment, attachments |
 | `js/tracker-export.js` | 31 | 2.0 KB | CSV export for Excel |
 | `js/tracker-ui.js` | 76 | 6.5 KB | table, filters, sorting, stats — runs render() |
 
@@ -88,12 +88,12 @@
 | Module | Lines | Size | Role |
 |---|---:|---:|---|
 | `js/zip.js` | 126 | 7.5 KB | bounded ZIP reading (limits against booby-trapped archives) — shared |
-| `js/xlsx.js` | 258 | 13.0 KB | ZIP writing + workbook cell read/write |
+| `js/xlsx.js` | 260 | 13.1 KB | ZIP writing + workbook cell read/write |
 | `js/club-copy.js` | 49 | 2.8 KB | vault: reduced copy for the club president (AF without ID, religion, health + Commitment) |
 | `js/vault-api.js` | 93 | 5.7 KB | vault: the only layer talking to Supabase |
 | `js/vault.js` | 165 | 9.7 KB | vault UI core: constants, helpers, start-up, sign-in link, two-step verification |
 | `js/vault-dashboard.js` | 93 | 5.8 KB | vault UI: dashboard — list of files, whose turn, new file |
-| `js/vault-dossier.js` | 298 | 19.4 KB | vault UI: one file — display, upload, sign-off, notify, comments, club declared in the form |
+| `js/vault-dossier.js` | 300 | 19.6 KB | vault UI: one file — display, upload, sign-off, notify, comments, club declared in the form |
 | `js/vault-staff.js` | 55 | 3.3 KB | vault UI: staff (coordinators, national team) and retention purge |
 
 **`js/zip.js`** — `zipBudget`, `zipCheckSize`, `zipDirectory` (validated central directory, no decompression), `zipNames` (file names of an archive without decompressing), `inflateRaw` (native inflate), `unzip` (parse a zip into [{name,data}] within ZIP_LIMITS)
@@ -117,18 +117,18 @@
 | Module | Lines | Size | Role |
 |---|---:|---:|---|
 | `js/zip.js` | 126 | 7.5 KB | bounded ZIP reading (limits against booby-trapped archives) — shared |
-| `js/xlsx.js` | 258 | 13.0 KB | ZIP writing + workbook cell read/write |
+| `js/xlsx.js` | 260 | 13.1 KB | ZIP writing + workbook cell read/write |
 | `js/admin-core.js` | 257 | 15.6 KB | shared admin plumbing: passphrase-encrypted token, GitHub API, atomic commits, connect hooks |
 | `js/clean-html.js` | 32 | 1.7 KB | cleanHtml: the few formatting tags allowed in customisable texts — shared |
 | `js/upload-limits.js` | 19 | 1.1 KB | upload size limits — shared |
-| `js/admin-people.js` | 117 | 8.4 KB | Site & season tab: district coordinators, multiple district number, national team |
+| `js/admin-people.js` | 121 | 8.8 KB | Site & season tab: district coordinators, multiple district number, national team |
 | `js/admin-testimonials.js` | 75 | 5.8 KB | Site & season tab: home page testimonials (add, edit, order, remove) |
-| `js/admin-gallery.js` | 80 | 4.3 KB | Site & season tab: home page photo gallery |
-| `js/admin.js` | 237 | 15.2 KB | Site & season and Documents tabs: form, fees and bank details, save, official documents, start-up |
-| `js/camps-manager.js` | 338 | 21.1 KB | Camps tab: list, camp sheet, archive, JSON backup, save to the site |
+| `js/admin-gallery.js` | 83 | 4.5 KB | Site & season tab: home page photo gallery |
+| `js/admin.js` | 241 | 15.5 KB | Site & season and Documents tabs: form, fees and bank details, save, official documents, start-up |
+| `js/camps-manager.js` | 347 | 21.5 KB | Camps tab: list, camp sheet, archive, JSON backup, save to the site |
 | `js/camps-match.js` | 71 | 4.2 KB | Camps tab: is it the same camp? name/place similarity, renamed camps, duplicates |
 | `js/camps-import.js` | 347 | 24.9 KB | Camps tab: official YCE directory (xlsx) import — parse, review, apply |
-| `js/camps-geo.js` | 77 | 4.5 KB | Camps tab: map coordinates from a NextGIS GeoJSON export |
+| `js/camps-geo.js` | 78 | 4.6 KB | Camps tab: map coordinates from a NextGIS GeoJSON export |
 | `js/admin-tabs.js` | 21 | 1.2 KB | admin tab switching (#site, #camps, #docs) |
 
 **`js/zip.js`** — `zipBudget`, `zipCheckSize`, `zipDirectory` (validated central directory, no decompression), `zipNames` (file names of an archive without decompressing), `inflateRaw` (native inflate), `unzip` (parse a zip into [{name,data}] within ZIP_LIMITS)
@@ -149,7 +149,7 @@
 
 **`js/admin.js`** — `limShow` (attachment size limits fields), `limValues`, `fillForm` (show the site data in the form), `ibanOk` (IBAN checksum), `paymentValues` (fee and bank details from the form), `upsertConst` (set a constant in a data file), `updPaths`, `buildDistrictsLiteral` (DISTRICTS block as written in the file), `saveData` (save season, coordinators, home page in one commit), `uploadPick` (replace an official document), `parseSiteData` (read camps_data.js / districts_data.js as text), `annMode` (announcement: edit / preview)
 
-**`js/camps-manager.js`** — `markDirty` (unsaved changes flag), `updTabMark`, `updSave`, `simple` (lower case, no accents, letters and digits only), `seasonOf` (YCE season of a camp (September to August)), `dmyKey`, `setSort` (column sort), `setContinent`, `setView`, `render` (camp table (search, continent, sort)), `fldHtml`, `editIndex` (position of the open sheet's camp (followed by object)), `openEdit` (open a camp sheet), `newCamp` (empty sheet), `deleteEditing` (delete the open camp), `closeEdit`, `gv`, `saveEdit` (validate and apply the sheet), `today`, `archiveCamp` (move to the archive), `restoreCamp` (back from the archive), `deleteCamp`, `exportJson` (JSON backup), `jsonPick` (restore a JSON backup), `validDmy` (real calendar date check), `toggleFull`, `stampUpdated`, `saveSite` (write camps_data.js + camps_archive.json in one commit)
+**`js/camps-manager.js`** — `markDirty` (unsaved changes flag), `updTabMark`, `updSave`, `simple` (lower case, no accents, letters and digits only), `seasonOf` (YCE season of a camp (September to August)), `dmyKey`, `setSort` (column sort), `setContinent`, `setView`, `render` (camp table (search, continent, sort)), `fldHtml`, `editIndex` (position of the open sheet's camp (followed by object)), `sameJson`, `openEdit` (open a camp sheet), `newCamp` (empty sheet), `deleteEditing` (delete the open camp), `closeEdit`, `gv`, `saveEdit` (validate and apply the sheet), `today`, `archiveCamp` (move to the archive), `restoreCamp` (back from the archive), `deleteCamp`, `exportJson` (JSON backup), `jsonPick` (restore a JSON backup), `validDmy` (real calendar date check), `toggleFull`, `stampUpdated`, `saveSite` (write camps_data.js + camps_archive.json in one commit)
 
 **`js/camps-match.js`** — `sim` (bigram similarity of two texts (0 to 1)), `stripNoise` (drop years and words like Lions / camp / YCE), `factsOf` (facts of a saved camp used for matching), `factsOfT` (same facts for a directory line), `alike` (same camp? returns the reason (exact, same dates and place, …)), `likeness` (similarity percentage of two sheets), `matchCamp` (find a directory camp in a list), `findDuplicates` (possible duplicate pairs), `showDuplicates` (🔎 Check duplicates list)
 
@@ -165,7 +165,7 @@
 |---|---:|---:|---|
 | `js/clean-html.js` | 32 | 1.7 KB | cleanHtml: the few formatting tags allowed in customisable texts — shared |
 | `js/site-data.js` | 103 | 7.5 KB | date helpers, CAMPS enrichment, season stats, HTML escaping |
-| `js/site-explorer.js` | 316 | 19.3 KB | camp directory: filters with live counts, sorting, table, phone cards |
+| `js/site-explorer.js` | 319 | 19.5 KB | camp directory: filters with live counts, sorting, table, phone cards |
 | `js/site-map.js` | 238 | 21.9 KB | world map (D3): continents, countries, one dot per camp |
 | `js/site-modal.js` | 112 | 7.7 KB | camp sheet (modal) with its timeline |
 | `js/site-ui.js` | 149 | 8.9 KB | team, payment and district cards, theme, mobile menu — runs init |
@@ -174,7 +174,7 @@
 
 **`js/site-data.js`** — `parseDate` (dd-mm-yyyy → Date (real dates only)), `fmtDate` (ISO → dd-mm-yyyy), `fmtDate2`, `fmtFull`, `parseAge`, `titleCase` (uniform display of camp names), `feeEuro` (fee in euros, for sorting), `countryFlag` (flag emoji of a country), `flagged`, `typeChips`, `periodRows` (family stay / camp date lines), `esc` (escape HTML (every camp value goes through it)), `jsArg` (safe text argument of an onclick), `safeMail` (valid e-mail or null)
 
-**`js/site-explorer.js`** — `campMatches` (does a camp pass the filters (some may be skipped for counts)), `facetCounts` (count per chip value), `renderSeasonPills`, `initSeasonPills`, `renderInclusivePill`, `renderWinterPill`, `toggleWinter`, `toggleInclusive`, `refreshFacets` (recount every filter chip), `toggleSeason`, `renderStateList`, `toggleState`, `getFiltered` (camps passing all filters), `getSorted` (sort for table and cards), `sortBy`, `renderTable` (table + phone cards + map refresh), `renderMobileSort`, `mobileSort`, `mobileSortDir`, `renderMobileCards` (phone cards), `renderFilterChips` (active filter chips), `openFilters`, `closeFilters`, `renderContinentPills`, `initContinentPills`, `toggleContinent`, `renderCountryList`, `toggleCountry`, `toggleAcc`, `setPeriodType`, `populatePeriodSelect` (month / half-month / week choices), `applyFilters` (read age / period, then redraw), `resetFilters` (clear every filter), `switchTab`, `focusBelgium`
+**`js/site-explorer.js`** — `campMatches` (does a camp pass the filters (some may be skipped for counts)), `facetCounts` (count per chip value), `renderSeasonPills`, `initSeasonPills`, `renderInclusivePill`, `renderWinterPill`, `toggleWinter`, `toggleInclusive`, `refreshFacets` (recount every filter chip), `toggleSeason`, `renderStateList`, `toggleState`, `getFiltered` (camps passing all filters), `getSorted` (sort for table and cards), `sortBy`, `markSort`, `renderTable` (table + phone cards + map refresh), `renderMobileSort`, `mobileSort`, `mobileSortDir`, `renderMobileCards` (phone cards), `renderFilterChips` (active filter chips), `openFilters`, `closeFilters`, `renderContinentPills`, `initContinentPills`, `toggleContinent`, `renderCountryList`, `toggleCountry`, `toggleAcc`, `setPeriodType`, `populatePeriodSelect` (month / half-month / week choices), `applyFilters` (read age / period, then redraw), `resetFilters` (clear every filter), `switchTab`, `focusBelgium`
 
 **`js/site-map.js`** — `mapCamps`, `mapFiltersChanged`, `initMap`, `renderWorldBubbles`, `zoomContinent`, `renderContInfo`, `refreshContinent`, `renderCountryBubbles`, `zoomCountry`, `showCountryCamps`, `clusterCamps`, `renderCampDots`, `clearCampDots`, `closeCountryPanel`, `goBack`, `zoomContFromCrumb`, `zoomWorld`, `renderLegend`
 
@@ -189,7 +189,7 @@
 | `camps_data.js` | 78.2 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
 | `districts_data.js` | 8.2 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 58.7 KB | what changed in each version |
+| `CHANGELOG.md` | 59.8 KB | what changed in each version |
 | `yce_form_filler.html` | 14.0 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.3 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |
@@ -221,6 +221,7 @@
 | `js/xlsx.js` | `js/docx.js` | b64ToBuf, buildZip, currentDistrict, decodeEnt, escXml, setStatus |
 | `js/signatures.js` | `js/docx.js` | SIGS, dataUrlToBytes |
 | `js/render.js` | `js/docx.js` | esc, upd |
+| `js/xlsx.js` | `js/signatures.js` | setStatus |
 | `js/sections.js` | `js/signatures.js` | SECTIONS |
 | `js/render.js` | `js/signatures.js` | upd |
 | `js/xlsx.js` | `js/attachments.js` | setStatus |

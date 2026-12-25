@@ -6,7 +6,7 @@
 // Code = 1 à 4 caractères, une lettre puis lettres ou chiffres : A, CC, A1 (estampillé dans le formulaire, cellule AF1, et exigée par le coffre).
 // Liste avec bouton d'édition ; ajout, modification et retrait se font ici puis partent avec "Save the data".
 const DIST_FIELDS=[["name","Name (as on the form)","w3"],["club","Lions club","w3"],["email","E-mail","w3"],["mobile","Mobile","w3"]];
-function distShow(){
+function distShow(keep){ // keep : liste redessinée pendant une saisie ailleurs (voir mdInput)
   let form="";
   if(DIST_EDIT!==null){
     const isNew=DIST_EDIT==="",c=isNew?{}:DIST_W[DIST_EDIT];
@@ -32,7 +32,7 @@ function distShow(){
     +(DIST_EDIT===""?form:"")+rows+'</div>'
     +(DIST_EDIT===null?'<button class="btn2" style="margin-top:10px;align-self:flex-start" onclick="distNew()">➕ Add a district</button>':"")
     +'</div>';
-  const first=document.querySelector("#dist-body .dist-form input");if(first)first.focus();
+  const first=document.querySelector("#dist-body .dist-form input");if(first&&!keep)first.focus();
 }
 function distEdit(k){DIST_EDIT=k;distShow();}
 function distNew(){DIST_EDIT="";distShow();}
@@ -61,7 +61,11 @@ function mdShow(){
   document.getElementById("md-title").textContent=MD_W;
 }
 function mdInput(el){
-  MD_W=el.value.trim();mdShow();distShow();teamShow();
+  // un formulaire de district ou de membre peut être ouvert : garder ce qui y est tapé, sans y déplacer le curseur
+  const typed={};
+  document.querySelectorAll("#dist-body .dist-form input,#team-body .dist-form input").forEach(function(x){typed[x.id]=x.value;});
+  MD_W=el.value.trim();mdShow();distShow(true);teamShow(true);
+  Object.keys(typed).forEach(function(id){const x=document.getElementById(id);if(x)x.value=typed[id];});
 }
 // -------------------- équipe nationale (commission, secrétaires outgoing) --------------------
 // Même principe que les districts : liste avec Edit, ajout, retrait, ordre d'affichage (▲ ▼), publié avec "Save the data".
@@ -75,7 +79,7 @@ function teamForm(g,i){
     +(isNew?"":'<button class="btn2 danger" style="margin-left:auto" onclick="teamRemove()">🗑 Remove</button>')
     +'</div><span class="hint">Applied changes are published with “Save the data” below.</span></div>';
 }
-function teamShow(){
+function teamShow(keep){
   const E=TEAM_EDIT;
   document.getElementById("team-body").innerHTML=TEAM_GROUPS.map(function(gr){
     const g=gr[0],list=TEAM_W[g];
@@ -91,7 +95,7 @@ function teamShow(){
       +(E&&E.g===g&&E.i<0?teamForm(g,-1):"")+'</div>'
       +(E===null?'<button class="btn2" style="margin-top:8px;align-self:flex-start" onclick="teamEdit('+jsArg(g)+',-1)">➕ Add a member</button>':"")+'</div>';
   }).join("");
-  const first=document.querySelector("#team-body .dist-form input");if(first)first.focus();
+  const first=document.querySelector("#team-body .dist-form input");if(first&&!keep)first.focus();
 }
 function teamEdit(g,i){TEAM_EDIT={g:g,i:i};teamShow();}
 function teamCancel(){TEAM_EDIT=null;teamShow();}
