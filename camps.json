@@ -1978,6 +1978,55 @@
     "lat": 61.248,
     "lon": 8.914
    }
+  },
+  {
+   "continent": "Oceania",
+   "country": "Australia",
+   "camp_name": "Lions International Youth Exchange Camp Elim",
+   "age_requirements": "16-18",
+   "fee": "1100 AUD",
+   "camp_starts": "20-06-2027",
+   "camp_ends": "28-06-2027",
+   "family_stay_starts": "28-06-2027",
+   "family_stay_ends": "18-07-2027",
+   "detail": {
+    "location": "Travelling camp: Sydney, Blue Mountains and Newcastle, Australia",
+    "description": "Ages: boys 16-17, girls 18. This is an adventure camp with lots of hiking, bush walking, abseiling, learn to surf, swimming. Engage with nature and local wildlife. Campers must be prepared to work as a team and contribute in doing chores to help run the camp. Campers will explore Sydney, UNESCO Blue Mountains and Newcastle. The camp will travel to different accommodations. Environmental community activity cleaning our surf beach of rubbish and plastics. Country night with country presentations and cooking a meal from your country. Share your life and culture. If you want to stay up late all night talking to home, sleep in the next day, shop and party then this is not the camp for you. Campers will be video interviewed before acceptance. This is a camp very supportive of type 1 diabetic applicants.",
+    "languages": [
+     "English"
+    ],
+    "application_deadline": "31-03-2027",
+    "application_deadline_verification_required": true,
+    "application_deadline_note": "The flyer is dated 2026 (family stay 28 June - 18 July 2026, deadline 31 March 2026); the camp dates, the family stay and the deadline are shown as 2027 by inference. Organizer confirmation required.",
+    "contact_name": "Suzanne Newton",
+    "contact_email": "pacviewa@ozemail.com.au",
+    "contact_phone": "+61 418607292"
+   }
+  },
+  {
+   "continent": "Asia",
+   "country": "Indonesia",
+   "camp_name": "Lions Banyuwangi Youth Camp – The Dawn of Tomorrow’s Leaders",
+   "age_requirements": "17-22",
+   "fee": "800 EURO",
+   "camp_starts": "16-07-2027",
+   "camp_ends": "23-07-2027",
+   "family_stay_starts": "10-07-2027",
+   "family_stay_ends": "16-07-2027",
+   "detail": {
+    "location": "Banyuwangi, East Java, Indonesia (host families in Jakarta first)",
+    "description": "At the easternmost tip of Java, Banyuwangi welcomes the first rays of sunlight over the island. An unforgettable youth camp where adventure, culture and leadership come together: snorkeling and diving in crystal-clear waters, the spectacular blue fire of Mount Ijen, the traditional Gandrung dance, the beach of Pulau Merah and the vast Baluran savannah. A journey of personal growth through teamwork, shared challenges and moments of reflection. Programme: 10 July arrival in Jakarta and homestay; 11-14 July activities with host families; 15 July country presentation and dinner; 16 July flight to Banyuwangi, start of the camp; 17-22 July camp programme (jeep ride at Baluran Savannah, boat trip with snorkeling to Menjangan and Tabuhan islands, outbound experience and whitewater rafting, Mount Ijen sunrise trekking (blue fire), Djawatan Forest, beach time); 23 July departure home, or to Bali for the optional tour (23-28 July, 5 days, to be announced). Fee: EUR 800 including transport from the homestay to the camp and all camp programme expenses. Not included: flights (arrive in Jakarta Soekarno-Hatta CGK, return from Banyuwangi BWX), upgraded activities such as scuba diving and surfing lessons, the optional Bali tour (return transport from Bali Ngurah Rai DPS). Indonesian visa: check your country requirement at https://molina.imigrasi.go.id (most countries can apply for a visa on arrival). Good conversational, reading and writing English required.",
+    "languages": [
+     "English"
+    ],
+    "application_deadline": "31-03-2027",
+    "application_deadline_verification_required": true,
+    "application_deadline_note": "The flyer gives dates without a year and a deadline of 31 March 2026; the camp dates and the deadline are shown as 2027 by inference. Organizer confirmation required.",
+    "participants": "24",
+    "contact_name": "Mariza (YCE Chairperson 307 A1, Jakarta)",
+    "contact_email": "marizaangelonia@gmail.com",
+    "contact_phone": "+62 858 8835 3070"
+   }
   }
  ]
 }

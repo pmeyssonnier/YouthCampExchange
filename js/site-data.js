@@ -38,8 +38,8 @@ function titleCase(s){
 }
 
 // prix servant au tri : le montant en euros ("370 Euro Or 420 USD" → 370). « No camp fee » ou 0 → 0 ; sans prix → null (en dernier).
-// Camps sans prix en euros : conversion indicative (USD 0,92 · CAD 0,67 · CHF 1,05 · GBP 1,15), uniquement pour l'ordre du tri.
-const FEE_RATES={usd:0.92,cad:0.67,chf:1.05,gbp:1.15};
+// Camps sans prix en euros : conversion indicative (USD 0,92 · CAD 0,67 · AUD 0,60 · CHF 1,05 · GBP 1,15), uniquement pour l'ordre du tri.
+const FEE_RATES={usd:0.92,cad:0.67,aud:0.60,chf:1.05,gbp:1.15};
 function feeEuro(f){
   if(!f)return null;
   const s=String(f);
@@ -47,7 +47,7 @@ function feeEuro(f){
   const num=x=>parseFloat(String(x).replace(',','.'));
   let m=s.match(/(\d+(?:[.,]\d+)?)\s*(?:eur|euro|euros|€)/i)||s.match(/€\s*(\d+(?:[.,]\d+)?)/);
   if(m)return num(m[1]);
-  m=s.match(/(\d+(?:[.,]\d+)?)\s*(usd|cad|chf|gbp)\b/i);
+  m=s.match(/(\d+(?:[.,]\d+)?)\s*(usd|cad|aud|chf|gbp)\b/i);
   if(m)return Math.round(num(m[1])*FEE_RATES[m[2].toLowerCase()]*100)/100;
   m=s.match(/\d+(?:[.,]\d+)?/);
   return m?num(m[0]):null;
