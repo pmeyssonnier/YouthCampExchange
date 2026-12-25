@@ -5,6 +5,10 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.41.1 — 2026-12-25
+
+- The introduction of the camp explorer no longer promises "contacts" on the camp sheets (they have been reserved for the coordinators since 1.26.0): « Click any camp for full details, dates and fees. »
+
 ## 1.41.0 — 2026-12-25
 
 - **"Camp full" switch.** In the Camps tab of the administration, each active camp has a **⛔ Mark full / ↩ Reopen** button, and the camp edit card has a *Camp full* Yes/No field. A full camp is tagged **⛔ Full** (red) in the camp directory, the cards, the map panel and on its sheet (« ⛔ Camp full »); the camp stays visible. The tag is saved with *Save to the site* (field `full` of the camp).
