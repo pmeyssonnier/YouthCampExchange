@@ -5,6 +5,10 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.42.0 — 2026-12-26
+
+- **« How to apply » on the public site now tells the real process.** The five steps were still the old e-mail process (Excel form, page 4 printed as PDF, file sent to the district responsable). They are now: 1 choose your camps (⛔ Full tag, deadlines) and find a sponsor club · 2 contact the district responsable · 3 pay the fee (the proof is attached to the form) · 4 fill in the form online (🔎 Check missing fields, sign on screen, validate the Commitment, one ZIP) · 5 upload the ZIP to the application vault with the e-mail addresses of the club president and a parent, and warn them. The list of documents no longer asks for page 4 as a PDF; the club chairman's note points to the vault first. The README journey section matches.
+
 ## 1.41.2 — 2026-12-26
 
 - README: new section **How to apply — the candidate's journey** (ten steps, who does what, where: camp choice, sponsoring club and district coordinator, administration fee, online form with *Check missing fields*, ZIP, vault, approvals), with the points that are easy to miss (automatic e-mails of the vault are off, English only, deadlines to verify, retention). Also updated: camp explorer (⛔ Full, update date, contacts reserved for coordinators, English dates), form filler (missing-fields list, e-mail and phone checks), administration (Camp full switch, update date), and file names without a fixed year.
