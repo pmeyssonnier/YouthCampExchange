@@ -5,12 +5,12 @@ import { launchOpts, serve, checker } from './helpers.mjs';
 
 const t = checker('list flags + second family stay line');
 const RAW = new Function(fs.readFileSync('../camps_data.js', 'utf8') + ';return RAW;')();
-const srv = await serve(8893);
+const srv = await serve(8913);
 const br = await chromium.launch(launchOpts);
 const errs = [];
 const open = async (w, h) => { const pg = await br.newPage({ viewport: { width: w, height: h } }); pg.on('pageerror', e => errs.push(e.message));
   await pg.route('**fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
-  await pg.goto('http://localhost:8893/index.html', { waitUntil: 'load' }); await pg.waitForTimeout(600); return pg; };
+  await pg.goto('http://localhost:8913/index.html', { waitUntil: 'load' }); await pg.waitForTimeout(600); return pg; };
 
 const pg = await open(1280, 900);
 t.ok(await pg.evaluate(() => countryFlag('Italy') === '🇮🇹' && countryFlag('United States') === '🇺🇸' && countryFlag('Czech rep. and Slovakia') === '🇨🇿🇸🇰' && countryFlag('Atlantis') === ''), 'countryFlag: Italy, United States, two flags for Czech/Slovakia, empty when unknown');

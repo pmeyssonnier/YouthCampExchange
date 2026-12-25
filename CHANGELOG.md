@@ -5,6 +5,10 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.45.4 — 2026-12-25
+
+- **Tests run in parallel** (no change on the site): the test files run up to four at a time, according to the number of processors, instead of one after the other. The output of each file stays in one block. `npm test -- --jobs=1` runs them one at a time. Each file now has its own port, and the runner refuses to start if two share one.
+
 ## 1.45.3 — 2026-12-25
 
 - **Form: reading problems are shown too.** When the answers, the ID scan or the letter kept in the browser cannot be read back at opening, a warning says so; before, they were simply missing. The scan and the letter are no longer erased by the next automatic save in that case, so they can come back after a reload. An expired scan that the browser refuses to erase is reported as well.

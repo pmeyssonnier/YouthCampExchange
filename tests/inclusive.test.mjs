@@ -8,12 +8,12 @@ const RAW = new Function(fs.readFileSync('../camps_data.js', 'utf8') + ';return 
 const flagged = RAW.filter(c => c.inclusive);
 t.ok(flagged.length >= 1 && flagged.every(c => c.inclusive === true), 'camps_data.js has camps flagged inclusive: true (' + flagged.length + ')');
 
-const srv = await serve(8881);
+const srv = await serve(8912);
 const br = await chromium.launch(launchOpts);
 const pg = await br.newPage({ viewport: { width: 1280, height: 900 } });
 await pg.route('**fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
 const errs = []; pg.on('pageerror', e => errs.push(e.message));
-await pg.goto('http://localhost:8881/index.html', { waitUntil: 'load' });
+await pg.goto('http://localhost:8912/index.html', { waitUntil: 'load' });
 await pg.waitForTimeout(600);
 const rows = () => pg.$$eval('#tbody tr', r => r.length);
 const all = await rows();
@@ -33,7 +33,7 @@ t.ok(!errs.length, 'no page error' + (errs.length ? ': ' + errs[0] : ''));
 // administration : la case est lue et enregistrée
 const pa = await br.newPage({ viewport: { width: 1280, height: 900 } });
 await pa.route('**fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
-await pa.goto('http://localhost:8881/yce_admin.html', { waitUntil: 'load' });
+await pa.goto('http://localhost:8912/yce_admin.html', { waitUntil: 'load' });
 const res = await pa.evaluate(() => {
   const i = CAMPS_W.findIndex(c => c.inclusive), j = CAMPS_W.findIndex(c => !c.inclusive);
   [i, j].forEach(k => { if (CAMPS_W[k].detail) delete CAMPS_W[k].detail.website; }); // adresse déjà invalide dans les données : hors sujet ici
