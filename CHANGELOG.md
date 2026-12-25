@@ -5,6 +5,11 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.45.3 — 2026-12-25
+
+- **Form: reading problems are shown too.** When the answers, the ID scan or the letter kept in the browser cannot be read back at opening, a warning says so; before, they were simply missing. The scan and the letter are no longer erased by the next automatic save in that case, so they can come back after a reload. An expired scan that the browser refuses to erase is reported as well.
+- Changelog: the dates of 1.30.0, 1.41.2 to 1.43.0 and 1.45.0 are corrected to the day of their release; a test now checks that the dates are in order.
+
 ## 1.45.2 — 2026-12-25
 
 - **Tracker: saving problems are shown.** When the browser cannot save the table (storage full or blocked), a warning stays on screen until saving works again and advises to export the CSV; before, the latest statuses and notes were lost without a word. Rows that cannot be read back at opening are reported too, and *Clear all* erases the saved rows even when the storage is full.
@@ -17,7 +22,7 @@ The version is shown on every page (site footer, tool headers).
 - **Form: a scan or letter older than 30 days is erased from the browser** when the form is opened, not only left out, and the candidate is asked to add it again.
 - The form and the README said that the ID scan is not kept in the browser; they now say that it is, for 30 days at most.
 
-## 1.45.0 — 2026-12-26
+## 1.45.0 — 2026-12-25
 
 - **Map: close camps are grouped.** In the country view, camps whose points would overlap (less than about 17 px apart) become one numbered gold disc; hovering it lists the camps, a click spreads them out around it so each one is a clickable point again (the camp sheet opens), and a click on the small central dot closes the fan.
 - **Phone: the country list on the left of the map is hidden** (screens up to 900 px wide). It covered half of the map; the bubbles, the breadcrumb and the camp list on the right are enough to navigate.
@@ -27,23 +32,23 @@ The version is shown on every page (site footer, tool headers).
 - **Camps placed on the map.** 76 of the 85 camps now have their coordinates (latitude, longitude), so the country view of the world map shows one point per camp instead of nothing. 72 come from the 2027 QGIS camp map (matched by country, name or place and start date; only the coordinates were taken), 4 from the place written in the camp sheet (Edge Hill University for England, Novi Sad, Hannover, Sydney for the travelling camp Elim). **9 camps have no point yet** because their sheet gives no precise place: Germany (Two Seas, North Sea, Rhine Main, Lions Connect, South Bavaria, Youth Forum), Netherlands Camp 1, Japan MD334, Italy Strade della Storia. A point can be added or corrected in the camp edit card (Latitude / Longitude).
 - **Country view of the map made readable**: the land is lighter, with visible borders, the country bubbles are hidden and the old background land (which did not follow the zoom) is hidden, so the points sit on the right places; clicking a point opens the camp sheet.
 
-## 1.43.0 — 2026-12-27
+## 1.43.0 — 2026-12-25
 
 - **Testimonials are managed from the administration.** New *Testimonials* section in the *Site & season* tab: add, edit, reorder (▲ ▼) and remove testimonials (first name, place, message) and set an optional note under the list; they are published with *Save the data*, like the team or the gallery. The administration refuses e-mail addresses, links and phone numbers in a testimonial, warns when the name looks like a first and a last name, and a reminder asks for the agreement of the young person (and of a parent if under 18). The home page reads them from the new `TESTIMONIALS` constant of `districts_data.js` (texts escaped; no testimonial = the section and its menu link are hidden). The ten current testimonials, including the four from Finland, are moved there.
 
-## 1.42.2 — 2026-12-27
+## 1.42.2 — 2026-12-25
 
 - **Administration: camp changes and the other save button.** The *Save the data* button of the *Site & season* tab does not save the camps (list, ⛔ Full tags…): they are saved from the *Camps* tab with *Save to the site*. Pressing the wrong one only answered « Nothing changed ». Now the *Camps* tab shows « ● unsaved » while camp changes are not saved, the *Site & season* save warns when camp changes are pending (and says so in its « Nothing changed » answer), and its help text names the right button.
 
-## 1.42.1 — 2026-12-27
+## 1.42.1 — 2026-12-25
 
 - **Four new testimonials from Finland (summer 2026)** in the *Testimonials* section: Chloé (back from Finland), Camille (Helsinki), Amaé (Kuopio) and Camille (Oulu & Kalajoki). Only first names and the place are shown; the French messages are translated, which a short note says. Addresses and names of the people who received the messages are not reproduced.
 
-## 1.42.0 — 2026-12-26
+## 1.42.0 — 2026-12-25
 
 - **« How to apply » on the public site now tells the real process.** The five steps were still the old e-mail process (Excel form, page 4 printed as PDF, file sent to the district responsable). They are now: 1 choose your camps (⛔ Full tag, deadlines) and find a sponsor club · 2 contact the district responsable · 3 pay the fee (the proof is attached to the form) · 4 fill in the form online (🔎 Check missing fields, sign on screen, validate the Commitment, one ZIP) · 5 upload the ZIP to the application vault with the e-mail addresses of the club president and a parent, and warn them. The list of documents no longer asks for page 4 as a PDF; the club chairman's note points to the vault first. The README journey section matches.
 
-## 1.41.2 — 2026-12-26
+## 1.41.2 — 2026-12-25
 
 - README: new section **How to apply — the candidate's journey** (ten steps, who does what, where: camp choice, sponsoring club and district coordinator, administration fee, online form with *Check missing fields*, ZIP, vault, approvals), with the points that are easy to miss (automatic e-mails of the vault are off, English only, deadlines to verify, retention). Also updated: camp explorer (⛔ Full, update date, contacts reserved for coordinators, English dates), form filler (missing-fields list, e-mail and phone checks), administration (Camp full switch, update date), and file names without a fixed year.
 
@@ -169,7 +174,7 @@ Fixes found by a code review of the points listed for verification.
 - Admin, "Site & season" tab: new "Attachment limits" section to change all these thresholds (saved as `UPLOAD_LIMITS` in `districts_data.js` with "Save the data").
 - Generated application files (ZIP, Excel): the files inside now carry the date and time they were generated, instead of a fixed "1 January 2024".
 
-## 1.30.0 — 2026-11-08
+## 1.30.0 — 2026-11-09
 
 - Form filler: the passport / ID card scan and the host-family letter now stay attached after a page refresh. They are kept in this browser only (IndexedDB), for 30 days like the rest of the draft, and are erased by "Clear form" or when the draft expires. Previously the scan was deliberately never kept.
 - The "Letter to Host Family" Word template no longer depends on the year: it is now `documents/Letter_to_Host_Family.docx` (renamed from `…_2026.docx`), used by the form filler, the home page and the admin Documents tab. Nothing to upload at each new season, and the download link no longer breaks (it was a dead link for 2027).

@@ -111,7 +111,16 @@ function restoreFiles(hasDraft){
       FILES_SAVED[k]={n:r.n,d:r.d};
       a[2]();
     });
-  }).catch(function(){}).then(function(){done();upd();});
+  }).catch(function(){
+    if(!hasDraft){
+      // brouillon expiré annoncé comme effacé : ses pièces jointes, elles, n'ont pas pu l'être
+      if(DRAFT_INFO)saveWarn("restore","An ID scan or letter saved earlier could not be erased from this browser. On a shared computer, erase the data of this site in the browser settings.");
+      return;
+    }
+    saveWarn("restore","The ID scan and letter saved in this browser could not be read. If you had added them, reload the page, or add them again.");
+    // contenu inconnu : ne pas l'effacer au prochain enregistrement, il sera peut-être lisible après un rechargement
+    ["id","letter"].forEach(function(k){if(!FILES_SAVED[k])FILES_SAVED[k]={n:"",d:""};});
+  }).then(function(){done();upd();});
 }
 function restoreDraft(){
   const had=restoreDraftText();
@@ -163,8 +172,11 @@ function restoreDraftText(){
       img.src=d.s[k];
     });
     return true;
-  }catch(e){}
-  return false;
+  }catch(e){
+    DRAFT_INFO="";
+    saveWarn("draft","Some answers saved in this browser could not be read: please check the whole form.");
+    return true; // les pièces jointes, enregistrées à part, restent valables
+  }
 }
 function clearForm(){
   if(!confirm("Erase all entered data and restart with a blank form?"))return;

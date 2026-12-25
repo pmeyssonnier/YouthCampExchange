@@ -95,6 +95,38 @@ const warn = pg => pg.evaluate(() => { const w = document.getElementById('save-w
   t.ok(/payment proof/i.test(await warn(pg)), 'a payment proof too big to be kept is reported');
   await ctx.close();
 }
+// 5 bis. attachments or draft that cannot be read back
+{
+  const { ctx, pg, open } = await fresh();
+  await setId(pg, 'EEEE'); await pg.waitForTimeout(700);
+  const errBefore = errs.length;
+  // first opening only: the read fails, everything else works
+  await pg.addInitScript(() => { if (sessionStorage.getItem('broken')) { const g = IDBObjectStore.prototype.get; IDBObjectStore.prototype.get = function () { IDBObjectStore.prototype.get = g; throw new DOMException('unreadable', 'UnknownError'); }; } });
+  await pg.evaluate(() => sessionStorage.setItem('broken', '1'));
+  await open();
+  t.ok(/could not be read/i.test(await warn(pg)), 'attachments that cannot be read back are reported: ' + (await warn(pg)).slice(0, 70));
+  t.ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'that warning fits a 390 px screen');
+  await pg.evaluate(() => { upd(); }); await pg.waitForTimeout(700);
+  t.ok(/EEEE$/.test(await stored(pg) || ''), 'and the stored scan is not erased by the next autosave');
+  await pg.evaluate(() => sessionStorage.removeItem('broken'));
+  await open();
+  t.ok(/EEEE$/.test(await pg.evaluate(() => IDDOC.dataUrl) || '') && !(await warn(pg)), 'it is back at the next opening, without a warning');
+  t.ok(errs.length === errBefore, 'no page error meanwhile');
+
+  // an expired draft whose attachments cannot be erased: not presented as erased
+  await pg.evaluate(() => { clearTimeout(saveTimer); const d = JSON.parse(localStorage.getItem(DRAFT_KEY)); d.ts = Date.now() - 31 * 86400000; localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); sessionStorage.setItem('broken', '1'); });
+  await open();
+  t.ok(/could not be erased/i.test(await warn(pg)), 'an expired scan that cannot be erased is reported');
+
+  // unreadable answers
+  await pg.evaluate(() => { sessionStorage.removeItem('broken'); }); await open();
+  await setId(pg, 'FFFF'); await pg.waitForTimeout(700);
+  await pg.evaluate(() => { clearTimeout(saveTimer); localStorage.setItem(DRAFT_KEY, '{broken'); });
+  await open();
+  t.ok(/answers.*could not be read/i.test(await warn(pg)), 'answers that cannot be read back are reported');
+  t.ok(/FFFF$/.test(await pg.evaluate(() => IDDOC.dataUrl) || ''), 'and the scan, still readable, is kept');
+  await ctx.close();
+}
 // 6. Clear form that fails says so
 {
   const { ctx, pg } = await fresh();
