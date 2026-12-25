@@ -9,6 +9,9 @@ const src = fs.readFileSync('../js/version.js', 'utf8');
 const v = (src.match(/const VERSION = "([^"]*)"/) || [])[1];
 t.ok(/^\d+\.\d+\.\d+$/.test(v || ''), 'VERSION is MAJOR.MINOR.PATCH: ' + v);
 const top = (fs.readFileSync('../CHANGELOG.md', 'utf8').match(/^## (\d+\.\d+\.\d+)/m) || [])[1];
+const dates = [...fs.readFileSync('../CHANGELOG.md', 'utf8').matchAll(/^## (\S+) — (\d{4}-\d\d-\d\d)/gm)];
+const wrong = dates.filter((d, i) => i && d[2] > dates[i - 1][2]).map(d => d[1]);
+t.ok(dates.length > 10 && !wrong.length, 'CHANGELOG.md: no version is dated after a more recent one' + (wrong.length ? ': ' + wrong.join(', ') : ''));
 t.ok(top === v, 'CHANGELOG.md top entry (' + top + ') matches js/version.js (' + v + ')');
 
 // Scripts et feuilles de style locaux portent ?v=VERSION (tools/stamp_version.py) : une nouvelle page
