@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `ab984e4`, 2026-12-25 23:15 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `97b062c`, 2026-12-25 23:23 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -36,7 +36,7 @@
 | `js/docx.js` | 174 | 9.6 KB | Commitment: text, validation, signed Word generation |
 | `js/signatures.js` | 143 | 7.7 KB | signature pads + pasting signatures into the workbook |
 | `js/attachments.js` | 184 | 10.1 KB | pass photo & payment proof |
-| `js/storage.js` | 195 | 9.9 KB | local draft persistence |
+| `js/storage.js` | 196 | 10.0 KB | local draft persistence |
 | `js/club-signing.js` | 86 | 4.8 KB | ?sign=club remote counter-signing |
 | `js/sections.js` | 164 | 10.5 KB | declarative form definition (SECTIONS, camps list, mode flags) |
 | `js/country.js` | 129 | 6.8 KB | default country, dial codes, phone normalisation |
@@ -189,7 +189,7 @@
 | `camps_data.js` | 77.1 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
 | `districts_data.js` | 8.2 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 60.4 KB | what changed in each version |
+| `CHANGELOG.md` | 60.8 KB | what changed in each version |
 | `yce_form_filler.html` | 14.0 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.3 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |

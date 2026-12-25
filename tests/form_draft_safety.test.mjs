@@ -127,6 +127,24 @@ const warn = pg => pg.evaluate(() => { const w = document.getElementById('save-w
   t.ok(/FFFF$/.test(await pg.evaluate(() => IDDOC.dataUrl) || ''), 'and the scan, still readable, is kept');
   await ctx.close();
 }
+// 5 ter. IndexedDB missing altogether, or access refused by the browser
+for (const [name, script] of [
+  ['missing', "Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: true })"],
+  ['refused', "Object.defineProperty(window, 'indexedDB', { get() { throw new DOMException('denied', 'SecurityError'); }, configurable: true })"]]) {
+  const { ctx, pg, open } = await fresh();
+  const said = []; pg.on('dialog', d => said.push(d.message()));
+  await setId(pg, 'GGGG'); await pg.waitForTimeout(700);
+  await pg.addInitScript(script);
+  await open();
+  t.ok(/could not be read/i.test(await warn(pg)), 'IndexedDB ' + name + ': reported at opening');
+  t.ok(await pg.evaluate(() => FILES_READY && /Draft restored/.test(document.getElementById('status').textContent)), 'IndexedDB ' + name + ': the form still starts completely');
+  await setId(pg, 'HHHH'); await pg.waitForTimeout(700);
+  t.ok(/could not be saved/i.test(await warn(pg)), 'IndexedDB ' + name + ': a new scan is reported as not kept');
+  await Promise.all([pg.waitForEvent('load', { timeout: 4000 }).catch(() => said.push('NO RELOAD')), pg.evaluate(() => { setTimeout(clearForm, 0); })]);
+  await pg.waitForTimeout(500);
+  t.ok(said.some(m => /could not be erased/i.test(m)) && !said.includes('NO RELOAD') && !(await pg.evaluate(() => IDDOC.dataUrl)), 'IndexedDB ' + name + ': Clear form says the scan may remain, then restarts');
+  await ctx.close();
+}
 // 6. Clear form that fails says so
 {
   const { ctx, pg } = await fresh();

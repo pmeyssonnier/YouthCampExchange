@@ -47,6 +47,7 @@ const FILE_KEYS={id:DRAFT_KEY+":id",letter:DRAFT_KEY+":letter"};
 let FILES_READY=false;
 const FILES_SAVED={id:null,letter:null}; // dernière version enregistrée : {n:nom,d:contenu} ; null = inconnue
 const FILE_NAMES={id:"ID document scan",letter:"host-family letter"};
+// IndexedDB absent ou interdit (sa simple lecture peut lever une erreur) : promesse rejetée, comme tout autre échec
 function filesOp(mode,fn){
   return new Promise(function(resolve,reject){
     if(typeof indexedDB==="undefined"){reject(new Error("no indexedDB"));return;}
@@ -86,7 +87,7 @@ function saveFile(kind,obj){
 }
 function restoreFiles(hasDraft){
   const done=function(){FILES_READY=true;};
-  if(SIGN_MODE||typeof indexedDB==="undefined"){done();return;}
+  if(SIGN_MODE){done();return;}
   const expired=function(r){return !r||!r.ts||Date.now()-r.ts>DRAFT_MAX_DAYS*86400000;};
   filesOp("readwrite",function(st){
     const g={id:st.get(FILE_KEYS.id),letter:st.get(FILE_KEYS.letter)};
@@ -184,7 +185,7 @@ function clearForm(){
   CLEARING=true;clearTimeout(saveTimer);
   let failed=false;
   try{localStorage.removeItem(DRAFT_KEY);}catch(e){failed=true;}
-  const files=typeof indexedDB==="undefined"?Promise.resolve():filesOp("readwrite",function(st){st.clear();});
+  const files=filesOp("readwrite",function(st){st.clear();});
   files.catch(function(){failed=true;}).then(function(){
     if(failed)alert("Some of the data could not be erased from this browser. Please erase the data of this site in the browser settings, especially on a shared computer.");
     location.reload();
