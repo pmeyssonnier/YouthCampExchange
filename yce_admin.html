@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lions YCE — Administration — MD 112 Belgium</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="css/tools.css?v=1.42.0.d6de2eaa">
+<link rel="stylesheet" href="css/tools.css?v=1.43.0.d6de2eaa">
 <style id="noframe">html{display:none!important}</style>
-<script src="js/noframe.js?v=1.42.0.85617a56"></script>
+<script src="js/noframe.js?v=1.43.0.85617a56"></script>
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem('yce-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <style>
@@ -205,6 +205,11 @@ tr:hover td{background:var(--hover);}
   </div>
 
   <div class="section">
+    <div class="sec-head"><span class="sec-title">Testimonials</span><span class="sec-note">shown in “Testimonials” on the home page</span></div>
+    <div class="sec-body" id="testi-body"></div>
+  </div>
+
+  <div class="section">
     <div class="sec-head"><span class="sec-title">Administration fee &amp; bank details</span><span class="sec-note">shown in “How to Apply” on the home page</span></div>
     <div class="sec-body">
       <div class="fld w2"><label class="flbl">Fee (as displayed)</label><input id="pay-amount" placeholder="€125"></div>
@@ -247,7 +252,7 @@ tr:hover td{background:var(--hover);}
     <div class="sec-head"><span class="sec-title">Save</span><span class="sec-note">season, coordinators, home page</span></div>
     <div class="sec-body">
       <div class="fld w2"><button class="btn" id="save" onclick="saveData()">💾 Save the data</button></div>
-      <div class="fld w4"><span class="hint">Writes season, year, coordinators, banner and gallery into <code>camps_data.js</code> and <code>districts_data.js</code> on the <b>main</b> branch, in one commit. The rebuild Action then refreshes <code>camps.json</code> and the embedded assets.</span></div>
+      <div class="fld w4"><span class="hint">Writes season, year, coordinators, banner and gallery into <code>camps_data.js</code> and <code>districts_data.js</code> on the <b>main</b> branch, in one commit. <b>The camps themselves</b> (list, ⛔ Full tags) are saved from the <b>Camps</b> tab with <b>Save to the site</b>. The rebuild Action then refreshes <code>camps.json</code> and the embedded assets.</span></div>
     </div>
   </div>
 
@@ -340,23 +345,24 @@ tr:hover td{background:var(--hover);}
     <div class="sec-body"><div class="fld w6" id="log"></div></div>
   </div>
 </main>
-<script src="js/version.js?v=1.42.0.7b15ac51"></script>
-<script src="js/toolnav.js?v=1.42.0.540a0f90"></script>
-<script src="js/theme.js?v=1.42.0.8bd1d199"></script>
-<script src="camps_data.js?v=1.42.0.1b98f5eb"></script>
-<script src="districts_data.js?v=1.42.0.7dbc4f43"></script>
-<script src="js/zip.js?v=1.42.0.912def0f"></script>
-<script src="js/xlsx.js?v=1.42.0.cc885944"></script>
-<script src="js/admin-core.js?v=1.42.0.7bc353de"></script>
-<script src="js/clean-html.js?v=1.42.0.814230e0"></script>
-<script src="js/upload-limits.js?v=1.42.0.e69ad089"></script>
-<script src="js/admin-people.js?v=1.42.0.0004df77"></script>
-<script src="js/admin-gallery.js?v=1.42.0.0596aa4b"></script>
-<script src="js/admin.js?v=1.42.0.8abd4296"></script>
-<script src="js/camps-manager.js?v=1.42.0.4796263e"></script>
-<script src="js/camps-match.js?v=1.42.0.197376c4"></script>
-<script src="js/camps-import.js?v=1.42.0.314a3bef"></script>
-<script src="js/camps-geo.js?v=1.42.0.160cb2a3"></script>
-<script src="js/admin-tabs.js?v=1.42.0.eb93884e"></script>
+<script src="js/version.js?v=1.43.0.6fc39067"></script>
+<script src="js/toolnav.js?v=1.43.0.540a0f90"></script>
+<script src="js/theme.js?v=1.43.0.8bd1d199"></script>
+<script src="camps_data.js?v=1.43.0.1b98f5eb"></script>
+<script src="districts_data.js?v=1.43.0.159fd41a"></script>
+<script src="js/zip.js?v=1.43.0.912def0f"></script>
+<script src="js/xlsx.js?v=1.43.0.cc885944"></script>
+<script src="js/admin-core.js?v=1.43.0.7bc353de"></script>
+<script src="js/clean-html.js?v=1.43.0.814230e0"></script>
+<script src="js/upload-limits.js?v=1.43.0.e69ad089"></script>
+<script src="js/admin-people.js?v=1.43.0.0004df77"></script>
+<script src="js/admin-testimonials.js?v=1.43.0.b2dd05d2"></script>
+<script src="js/admin-gallery.js?v=1.43.0.0596aa4b"></script>
+<script src="js/admin.js?v=1.43.0.299fe87a"></script>
+<script src="js/camps-manager.js?v=1.43.0.9105bfe2"></script>
+<script src="js/camps-match.js?v=1.43.0.197376c4"></script>
+<script src="js/camps-import.js?v=1.43.0.314a3bef"></script>
+<script src="js/camps-geo.js?v=1.43.0.160cb2a3"></script>
+<script src="js/admin-tabs.js?v=1.43.0.eb93884e"></script>
 </body>
 </html>

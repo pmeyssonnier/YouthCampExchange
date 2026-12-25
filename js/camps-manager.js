@@ -16,7 +16,9 @@ const DET_KEYS=["location","description","host_family_activities","languages","w
   "application_deadline","participants","contact_name","contact_email","contact_phone","lat","lon"];
 const CONTINENTS=["Africa","Asia","Europe","Middle America","North America","Oceania","South America"];
 
-function markDirty(){DIRTY=true;document.getElementById("dirty").style.display="";updSave();}
+function markDirty(){DIRTY=true;document.getElementById("dirty").style.display="";updSave();updTabMark();}
+// pastille sur l'onglet Camps tant que des changements de camps ne sont pas enregistrés (l'onglet Site a son propre bouton)
+function updTabMark(){const t=document.getElementById("tab-camps");if(t)t.textContent="🏕 Camps"+(DIRTY?" ● unsaved":"");}
 function updSave(){document.getElementById("save-site").disabled=!(CONNECTED&&DIRTY);
   document.getElementById("save-site").title=CONNECTED?(DIRTY?"":"No changes to save"):"Connect first";}
 function simple(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"");}
@@ -302,7 +304,7 @@ async function saveSite(){
       const sha=await commitFiles(changes,"Camp manager: "+clean.length+" active camps, "+ARCH.length+" archived");
       log("Saved in one commit <b>"+sha.slice(0,7)+"</b> ("+changes.map(function(c){return esc(c.path);}).join(", ")+"). The site republishes in ~2 minutes.","ok");
     }
-    DIRTY=false;document.getElementById("dirty").style.display="none";
+    DIRTY=false;document.getElementById("dirty").style.display="none";updTabMark();
   }catch(e){log("Save failed: "+esc(e.message),"err");}
   finally{updSave();}
 }

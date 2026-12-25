@@ -16,7 +16,7 @@ VAULT = ["js/zip.js", "js/xlsx.js", "js/club-copy.js", "js/vault-api.js", "js/va
          "js/vault-dashboard.js", "js/vault-dossier.js", "js/vault-staff.js"]
 # administration (yce_admin.html) and public site (index.html), in load order
 ADMIN = ["js/zip.js", "js/xlsx.js", "js/admin-core.js", "js/clean-html.js", "js/upload-limits.js",
-         "js/admin-people.js", "js/admin-gallery.js", "js/admin.js",
+         "js/admin-people.js", "js/admin-testimonials.js", "js/admin-gallery.js", "js/admin.js",
          "js/camps-manager.js", "js/camps-match.js", "js/camps-import.js", "js/camps-geo.js", "js/admin-tabs.js"]
 PUBLIC = ["js/clean-html.js", "js/site-data.js", "js/site-explorer.js", "js/site-map.js", "js/site-modal.js", "js/site-ui.js"]
 
@@ -46,6 +46,7 @@ ROLES = {
     "js/admin-core.js": "shared admin plumbing: passphrase-encrypted token, GitHub API, atomic commits, connect hooks",
     "js/admin.js": "Site & season and Documents tabs: form, fees and bank details, save, official documents, start-up",
     "js/admin-people.js": "Site & season tab: district coordinators, multiple district number, national team",
+    "js/admin-testimonials.js": "Site & season tab: home page testimonials (add, edit, order, remove)",
     "js/admin-gallery.js": "Site & season tab: home page photo gallery",
     "js/camps-manager.js": "Camps tab: list, camp sheet, archive, JSON backup, save to the site",
     "js/camps-match.js": "Camps tab: is it the same camp? name/place similarity, renamed camps, duplicates",
@@ -72,6 +73,7 @@ FILE_FN_ROLES = {
         "limShow": "attachment size limits fields", "paymentValues": "fee and bank details from the form", "annMode": "announcement: edit / preview"},
     "js/admin-people.js": {"distShow": "district coordinators list", "distApply": "validate a coordinator", "distRemove": "remove a district",
         "mdShow": "multiple district number", "teamShow": "national team list", "teamApply": "validate a member", "teamMove": "change the order"},
+    "js/admin-testimonials.js": {"testiShow": "testimonials list", "testiApply": "validate a testimonial (first name only, no e-mail or number)", "testiRemove": "remove a testimonial", "testiMove": "change the order", "testiValues": "values saved in TESTIMONIALS"},
     "js/admin-gallery.js": {"galShow": "gallery thumbnails", "galPick": "add photos (reduced before upload)", "galMove": "change the order", "galZoom": "full-size preview"},
     "js/camps-manager.js": {"render": "camp table (search, continent, sort)", "setSort": "column sort", "openEdit": "open a camp sheet",
         "saveEdit": "validate and apply the sheet", "editIndex": "position of the open sheet's camp (followed by object)",

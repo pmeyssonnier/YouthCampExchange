@@ -122,6 +122,24 @@ if(matchMedia('(max-width:900px)').matches){
   document.getElementById('state-section').classList.add('closed');
 }
 
+// Testimonials (TESTIMONIALS in districts_data.js, edited in the administration): first name, place, message.
+// Texts go through esc(); no testimonial = the section and its menu links are hidden.
+(function(){
+  const sec=document.getElementById('testimonials'),grid=document.getElementById('testi-grid');
+  if(!sec||!grid)return;
+  const T=(typeof TESTIMONIALS!=='undefined'&&TESTIMONIALS)?TESTIMONIALS:{};
+  const items=(Array.isArray(T.items)?T.items:[]).filter(x=>x&&x.text);
+  if(!items.length){
+    sec.style.display='none';
+    document.querySelectorAll('a[href="#testimonials"]').forEach(a=>{a.style.display='none';});
+    return;
+  }
+  const ini=n=>(String(n||'').trim()[0]||'•').toUpperCase();
+  grid.innerHTML=items.map(t=>`<div class="testi reveal"><p>${esc(t.text)}</p><div class="testi-who"><div class="testi-av">${esc(ini(t.name))}</div><div><div class="testi-name">${esc(t.name||'')}</div><div class="testi-dest">${esc(t.place||'')}</div></div></div></div>`).join('');
+  const note=document.getElementById('testi-note');
+  if(note){if(T.note)note.textContent=T.note;else note.style.display='none';}
+})();
+
 // scroll-reveal — après le rendu, pour mesurer la vraie hauteur des blocs.
 // Un bloc plus haut que l'écran (la liste mobile en cartes) n'atteint jamais
 // un ratio de 0.12 : il se révèle dès son entrée dans la fenêtre.

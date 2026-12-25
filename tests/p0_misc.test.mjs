@@ -348,7 +348,7 @@ ok(r.mdy[0] === null && r.mdy[1] === '15-07-2027' && r.mdy[2] === null, 'directo
     CAMPS[i].full = true; renderTable(); const row = document.querySelectorAll('#tbody .cc-full').length;
     showCampDetail(i); const head = document.getElementById('md-country').innerHTML; const chips = typeChips(CAMPS[i]);
     CAMPS[i].full = false; renderTable(); return { cnt0, row, head, chips, after: document.querySelectorAll('#tbody .cc-full').length }; });
-  ok(pub.cnt0 === 0 && pub.row === 1 && pub.after === 0, 'public list: a full camp gets the Full chip, others none (' + pub.cnt0 + '/' + pub.row + '/' + pub.after + ')');
+  ok(pub.row === pub.cnt0 + 1 && pub.after === pub.cnt0, 'public list: flagging a camp adds exactly one Full chip, unflagging removes it (' + pub.cnt0 + '/' + pub.row + '/' + pub.after + ')');
   ok(/full-tag/.test(pub.head) && /Camp full/.test(pub.head) && /cc-full/.test(pub.chips), 'camp sheet shows the Camp full tag');
   await pg.goto(B + 'yce_admin.html#camps'); await pg.waitForTimeout(500);
   const ad = await pg.evaluate(() => { const i = CAMPS_W.findIndex(c => c.detail); delete CAMPS_W[i].detail.website;
@@ -360,6 +360,23 @@ ok(r.mdy[0] === null && r.mdy[1] === '15-07-2027' && r.mdy[2] === null, 'directo
     return { shown0, onFlag, badge, btn, shown1, off, on, gone, order: keys.indexOf('full') < keys.indexOf('age_requirements') }; });
   ok(ad.shown0 === 'No' && ad.onFlag === true && ad.badge && ad.btn, 'admin list: Mark full sets the flag, shows FULL and offers Reopen');
   ok(ad.shown1 === 'Yes' && ad.off === undefined && ad.on === true && ad.gone === undefined, 'edit card switch and list toggle agree (Yes sets full: true, No removes it)');
+}
+
+// témoignages : les messages de Finlande sont en ligne, sans adresse ni e-mail de la personne qui les a reçus
+{
+  await pg.goto(B + 'index.html'); await pg.waitForTimeout(500);
+  const ts = await pg.evaluate(() => ({ n: document.querySelectorAll('#testimonials .testi').length, txt: document.getElementById('testimonials').innerText, html: document.getElementById('testimonials').innerHTML }));
+  ok(ts.n >= 10 && /Chloé/.test(ts.txt) && /Oulu/.test(ts.txt) && /Kuopio/.test(ts.txt) && /Helsinki/.test(ts.txt), 'testimonials: the four Finland messages are listed (' + ts.n + ' cards)');
+  ok(!/Loix|Cornuchamp|Braives|hotmail|csa-enghien|Duyckaerts|Appert|Jacquerye|Leterme/i.test(ts.html), 'testimonials: only first names, no address, e-mail or surname');
+}
+
+// onglet Camps : pastille « unsaved » tant que les camps ne sont pas enregistrés ; l'onglet Site prévient que son bouton ne les enregistre pas
+{
+  await pg.goto(B + 'yce_admin.html#camps'); await pg.waitForTimeout(500);
+  const m = await pg.evaluate(() => { const before = document.getElementById('tab-camps').textContent; toggleFull(CAMPS_W.findIndex(c => c.detail)); const after = document.getElementById('tab-camps').textContent;
+    return { before, after, hint: /Camps<\/b> tab with <b>Save to the site/.test(document.getElementById('save').parentNode.parentNode.innerHTML) }; });
+  ok(!/unsaved/.test(m.before) && /Camps ● unsaved/.test(m.after), 'Camps tab shows a mark while camp changes are unsaved: ' + m.before + ' -> ' + m.after);
+  ok(m.hint, 'Site tab: the save hint says that camps are saved from the Camps tab');
 }
 ok(!errs.length, 'no page errors: ' + errs.join(' | '));
 console.log(`\n${pass} passed, ${fail} failed`);

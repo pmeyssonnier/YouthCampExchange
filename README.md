@@ -17,7 +17,7 @@ Current version: see [`CHANGELOG.md`](CHANGELOG.md) — the number is also shown
 | `yce_form_filler.html?admin` | District coordinators | Unlocks the admin tools (see below) |
 | `yce_tracker.html` | District coordinators | **Applications tracker**: drop the received files, get a live status table + CSV export |
 | `yce_vault.html` | Everyone involved in a file | **Application vault** (optional): one central copy of each file, sign-off workflow, retention — see [`docs/VAULT_SETUP.md`](docs/VAULT_SETUP.md) |
-| `yce_admin.html` | Site administrator | **Administration**, one token and one passphrase for three tabs — **Site & season**: season/year, district coordinators, home-page banner, photo gallery · **Camps** (`#camps`): import the official LCI directory (xlsx) with a reviewed merge, edit every camp, mark a camp **full** (⛔ button per camp), JSON backup/restore, archive old camps · **Documents**: official documents — committed straight to GitHub. The old `yce_camps.html` address opens the Camps tab |
+| `yce_admin.html` | Site administrator | **Administration**, one token and one passphrase for three tabs — **Site & season**: season/year, district coordinators, home-page banner, **testimonials**, photo gallery · **Camps** (`#camps`): import the official LCI directory (xlsx) with a reviewed merge, edit every camp, mark a camp **full** (⛔ button per camp), JSON backup/restore, archive old camps · **Documents**: official documents — committed straight to GitHub. The old `yce_camps.html` address opens the Camps tab |
 
 Every tool page shows a menu under its header (site, form filler, tracker, vault, administration); the candidate and club-president screens of the form only show the link back to the site. The site footer links to the staff tools.
 
@@ -113,7 +113,7 @@ css/site.css                          public site styles (nav, hero, explorer, f
 css/tools.css                         styles shared by the tool pages (theme colours, header, tool menu, sections)
 css/fonts.css                         home-page fonts (served from vendor/fonts/)
 camps_data.js                         season camp data (SEASON + YEAR + RAW array) — common to every deployment
-districts_data.js                     per-deployment data: MD number, country, coordinators, home-page texts (SITE), national team (TEAM), fee & bank details (PAYMENT), photo gallery (GALLERY), SITE_REPO, Supabase settings
+districts_data.js                     per-deployment data: MD number, country, coordinators, home-page texts (SITE), national team (TEAM), testimonials (TESTIMONIALS), fee & bank details (PAYMENT), photo gallery (GALLERY), SITE_REPO, Supabase settings
 camps.json                            GENERATED — plain-JSON export of the camp data ({season, camps})
 camps_archive.json                    archived camps — created by the camp manager at the first archive
 yce_form_filler.html                  form filler HTML shell (loads the js/ modules below)
@@ -148,6 +148,7 @@ js/
   admin-core.js                       admin plumbing: passphrase-encrypted token, GitHub API, atomic commits, connect hooks
   admin.js                            admin Site & season and Documents tabs: form, fees, save, documents, start-up
   admin-people.js                     admin: district coordinators, multiple district number, national team
+  admin-testimonials.js               admin: home page testimonials (add, edit, order, remove)
   admin-gallery.js                    admin: home page photo gallery
   camps-manager.js                    admin Camps tab: list, camp sheet, archive, JSON backup, save to the site
   camps-match.js                      admin Camps tab: same camp? similarity, renamed camps, duplicates
@@ -218,7 +219,7 @@ On connection the page reloads the current data from GitHub, so a stale browser 
 can never overwrite recent changes. From the page you can change the season label and camp year, manage the districts and
 their YCE coordinators — list with an Edit button per district, add or remove a district (form stamping,
 site cards, tracker filters and e-mails follow) —, set the multiple district number (MD, used in district badges, team titles, the form and file names), edit the national team (National Commission and Outgoing Secretaries, same list editor) and the administration fee with the bank details (IBAN check digits verified) — manage the camp list in the
-Camps tab (the *Camp list updated on …* date of the site is rewritten at each save that changes the camps), edit the home-page announcement banner, manage the animated
+Camps tab (the *Camp list updated on …* date of the site is rewritten at each save that changes the camps), edit the home-page announcement banner, manage the **testimonials** (first name, place, message — add, edit, reorder, remove; first names only and with the person's agreement), manage the animated
 photo gallery (large previews, reordering; images are resized and committed to `assets/gallery/`), and upload
 new official documents (reference form, Commitment,
 host-family letter, generation template). Every save is **one atomic commit** on `main` (all files or nothing; a file changed on GitHub in the meantime is never overwritten); the
