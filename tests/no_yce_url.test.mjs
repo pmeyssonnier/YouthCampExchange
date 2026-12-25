@@ -9,18 +9,18 @@ const ARCH = JSON.parse(fs.readFileSync('../camps_archive.json', 'utf8')).archiv
 t.ok(!RAW.some(c => c.detail && 'yce_url' in c.detail), 'camps_data.js: no yce_url left');
 t.ok(!ARCH.some(c => c.detail && 'yce_url' in c.detail), 'camps_archive.json: no yce_url left');
 
-const srv = await serve(8899);
+const srv = await serve(8914);
 const br = await chromium.launch(launchOpts);
 const pg = await br.newPage({ viewport: { width: 1280, height: 900 } });
 await pg.route('**fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
-await pg.goto('http://localhost:8899/index.html', { waitUntil: 'load' });
+await pg.goto('http://localhost:8914/index.html', { waitUntil: 'load' });
 const pub = await pg.evaluate(() => { let bad = 0; CAMPS.forEach((c, i) => { c.detail = Object.assign({}, c.detail, { yce_url: 'https://www.lions-yce-belgium.be/x' }); showCampDetail(i); const b = document.getElementById('md-body'); if (/YCE Page/.test(b.innerText) || b.querySelector('a[href*="lions-yce-belgium.be"]')) bad++; }); return bad; });
 t.ok(pub === 0, 'public camp sheet never shows a YCE Page line, even if the field were present (' + pub + ' camps)');
 await pg.close();
 
 const pa = await br.newPage({ viewport: { width: 1280, height: 900 } });
 await pa.route('**fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
-await pa.goto('http://localhost:8899/yce_admin.html', { waitUntil: 'load' });
+await pa.goto('http://localhost:8914/yce_admin.html', { waitUntil: 'load' });
 const adm = await pa.evaluate(() => { const i = CAMPS_W.findIndex(c => c.detail && c.detail.website); openEdit(i); const has = !!document.getElementById('e-yce_url'); closeEdit(); return { has, key: DET_KEYS.includes('yce_url') }; });
 t.ok(!adm.has && !adm.key, 'administration: no YCE page field, not in the allowed detail keys');
 // import d'une ancienne sauvegarde : yce_url retiré
