@@ -144,19 +144,58 @@ function showCountryCamps(country){
   if(mapView==='country'&&currentCountryProj)renderCampDots(country,currentCountryProj);
 }
 
-// un point par camp dont les coordonnées sont connues (detail.lat / detail.lon), dans la vue pays
+// un point par camp dont les coordonnées sont connues (detail.lat / detail.lon), dans la vue pays.
+// Les points trop proches (moins de CLUSTER_PX) sont regroupés en une pastille numérotée ; un clic l'ouvre en éventail,
+// chaque camp redevenant un point cliquable (fiche du camp) ; un nouveau clic sur la pastille centrale referme l'éventail.
+const CLUSTER_PX=17;
+function clusterCamps(items,minDist){ // items : [{c,x,y}] -> [{x,y,items:[…]}] (regroupement glouton, centre = moyenne)
+  const out=[];
+  items.forEach(it=>{
+    let near=null,nd=1e9;
+    out.forEach(g=>{const d=Math.hypot(g.x-it.x,g.y-it.y);if(d<minDist&&d<nd){near=g;nd=d;}});
+    if(near){near.items.push(it);near.x=near.items.reduce((a,b)=>a+b.x,0)/near.items.length;near.y=near.items.reduce((a,b)=>a+b.y,0)/near.items.length;}
+    else out.push({x:it.x,y:it.y,items:[it]});
+  });
+  return out;
+}
 function renderCampDots(country,proj){
-  mapG.selectAll('.camp-dot').remove();
+  mapG.selectAll('.camp-dot,.camp-cluster,.camp-spider').remove();
   const tt=document.getElementById('tt'),ttT=document.getElementById('tt-t'),ttC=document.getElementById('tt-c'),ttH=document.getElementById('tt-h');
+  const showTip=(ev,t,c,h)=>{tt.classList.add('vis');tt.style.left=(ev.clientX+14)+'px';tt.style.top=(ev.clientY-10)+'px';ttT.textContent=t;ttC.textContent=c;ttH.textContent=h;};
+  const hideTip=()=>tt.classList.remove('vis');
+  const items=[];
   mapCamps().filter(c=>c.country===country&&c.detail&&isFinite(c.detail.lat)&&isFinite(c.detail.lon)&&c.detail.lat!==null&&c.detail.lon!==null).forEach(c=>{
-    const p=proj([+c.detail.lon,+c.detail.lat]);if(!p)return;
-    mapG.append('circle').attr('class','camp-dot').attr('cx',p[0]).attr('cy',p[1]).attr('r',6).attr('fill','#ffd166').attr('stroke','#0d1827').attr('stroke-width',1.5).attr('cursor','pointer')
-      .on('mousemove',ev=>{tt.classList.add('vis');tt.style.left=(ev.clientX+14)+'px';tt.style.top=(ev.clientY-10)+'px';ttT.textContent=titleCase(c.camp_name);ttC.textContent=(c.detail.location||country);ttH.textContent='Click for details';})
-      .on('mouseleave',()=>tt.classList.remove('vis'))
-      .on('click',()=>{tt.classList.remove('vis');showCampDetail(c._idx);});
+    const p=proj([+c.detail.lon,+c.detail.lat]);if(p)items.push({c:c,x:p[0],y:p[1]});
+  });
+  const dot=(it,x,y,cls)=>mapG.append('circle').attr('class',cls).attr('cx',x).attr('cy',y).attr('r',6).attr('fill','#ffd166').attr('stroke','#0d1827').attr('stroke-width',1.5).attr('cursor','pointer')
+    .on('mousemove',ev=>showTip(ev,titleCase(it.c.camp_name),it.c.detail.location||country,'Click for details'))
+    .on('mouseleave',hideTip)
+    .on('click',()=>{hideTip();showCampDetail(it.c._idx);});
+  const collapse=()=>{mapG.selectAll('.camp-spider').remove();mapG.selectAll('.camp-cluster').attr('display',null);};
+  clusterCamps(items,CLUSTER_PX).forEach(g=>{
+    if(g.items.length===1){dot(g.items[0],g.x,g.y,'camp-dot');return;}
+    const n=g.items.length,names=g.items.map(it=>titleCase(it.c.camp_name));
+    const grp=mapG.append('g').attr('class','camp-cluster').attr('cursor','pointer');
+    grp.append('circle').attr('cx',g.x).attr('cy',g.y).attr('r',11+(n>9?3:0)).attr('fill','#ffd166').attr('stroke','#0d1827').attr('stroke-width',2);
+    grp.append('text').attr('x',g.x).attr('y',g.y+4).attr('text-anchor','middle').attr('font-size',n>9?11:12).attr('font-weight',700).attr('fill','#0d1827').attr('pointer-events','none').text(n);
+    grp.on('mousemove',ev=>showTip(ev,n+' camps here',names.slice(0,4).join(' · ')+(n>4?' …':''),'Click to spread them out'))
+      .on('mouseleave',hideTip)
+      .on('click',()=>{
+        hideTip();collapse();grp.attr('display','none');
+        const sp=mapG.append('g').attr('class','camp-spider');
+        const R=Math.max(24,7.5*n/Math.PI*1.4);
+        // petit pion central : un clic referme l'éventail
+        sp.append('circle').attr('cx',g.x).attr('cy',g.y).attr('r',4).attr('fill','#ffd166').attr('stroke','#0d1827').attr('stroke-width',1).attr('cursor','pointer')
+          .on('click',collapse).on('mousemove',ev=>showTip(ev,'Close','', '')).on('mouseleave',hideTip);
+        g.items.forEach((it,k)=>{
+          const ang=-Math.PI/2+2*Math.PI*k/n,x=g.x+R*Math.cos(ang),y=g.y+R*Math.sin(ang);
+          sp.insert('line',':first-child').attr('x1',g.x).attr('y1',g.y).attr('x2',x).attr('y2',y).attr('stroke','#ffd166').attr('stroke-opacity',0.6).attr('stroke-width',1);
+          const d=dot(it,x,y,'camp-dot');sp.node().appendChild(d.node());
+        });
+      });
   });
 }
-function clearCampDots(){currentCountryProj=null;mapG.selectAll('.camp-dot').remove();}
+function clearCampDots(){currentCountryProj=null;mapG.selectAll('.camp-dot,.camp-cluster,.camp-spider').remove();}
 
 function closeCountryPanel(){document.getElementById('ctry-panel').classList.remove('open');}
 

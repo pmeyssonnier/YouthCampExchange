@@ -5,6 +5,11 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.45.0 — 2026-12-26
+
+- **Map: close camps are grouped.** In the country view, camps whose points would overlap (less than about 17 px apart) become one numbered gold disc; hovering it lists the camps, a click spreads them out around it so each one is a clickable point again (the camp sheet opens), and a click on the small central dot closes the fan.
+- **Phone: the country list on the left of the map is hidden** (screens up to 900 px wide). It covered half of the map; the bubbles, the breadcrumb and the camp list on the right are enough to navigate.
+
 ## 1.44.0 — 2026-12-25
 
 - **Camps placed on the map.** 76 of the 85 camps now have their coordinates (latitude, longitude), so the country view of the world map shows one point per camp instead of nothing. 72 come from the 2027 QGIS camp map (matched by country, name or place and start date; only the coordinates were taken), 4 from the place written in the camp sheet (Edge Hill University for England, Novi Sad, Hannover, Sydney for the travelling camp Elim). **9 camps have no point yet** because their sheet gives no precise place: Germany (Two Seas, North Sea, Rhine Main, Lions Connect, South Bavaria, Youth Forum), Netherlands Camp 1, Japan MD334, Italy Strade della Storia. A point can be added or corrected in the camp edit card (Latitude / Longitude).

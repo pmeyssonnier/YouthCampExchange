@@ -385,6 +385,33 @@ ok(r.mdy[0] === null && r.mdy[1] === '15-07-2027' && r.mdy[2] === null, 'directo
   const g = await pg.evaluate(() => { const w = CAMPS.filter(c => c.detail && c.detail.lat != null); return { n: w.length, bad: w.filter(c => !(isFinite(c.detail.lat) && isFinite(c.detail.lon) && Math.abs(c.detail.lat) <= 90 && Math.abs(c.detail.lon) <= 180)).length, strs: w.filter(c => typeof c.detail.lat !== 'number' || typeof c.detail.lon !== 'number').length }; });
   ok(g.n >= 70 && g.bad === 0 && g.strs === 0, 'camp coordinates: ' + g.n + ' camps placed, all numeric and in range');
 }
+
+// carte : points proches regroupés (pastille numérotée, éventail au clic), liste des pays masquée sur téléphone
+{
+  const sw = async (page, f) => { await page.goto(B + 'index.html'); await page.waitForTimeout(600); await page.evaluate(() => { switchTab('map', document.querySelector('.tab-btn[onclick*="map"]')); }); await page.waitForTimeout(1200); await page.evaluate(f); await page.waitForTimeout(1500); };
+  await sw(pg, () => { zoomContinent('Europe'); });
+  await pg.evaluate(() => zoomCountry('Italy')); await pg.waitForTimeout(2500);
+  const m = await pg.evaluate(() => {
+    const placed = CAMPS.filter(c => c.country === 'Italy' && c.detail && c.detail.lat != null).length;
+    const dots = document.querySelectorAll('#map-svg .camp-dot').length;
+    const cl = [...document.querySelectorAll('#map-svg .camp-cluster')].map(g => +g.querySelector('text').textContent);
+    return { placed, dots, cl, sum: dots + cl.reduce((a, b) => a + b, 0) };
+  });
+  ok(m.cl.length >= 1 && m.sum === m.placed, 'map: close camps are grouped (Italy: ' + m.dots + ' points + clusters ' + JSON.stringify(m.cl) + ' = ' + m.placed + ' placed camps)');
+  const sp = await pg.evaluate(async () => {
+    const g = document.querySelector('#map-svg .camp-cluster'); const n = +g.querySelector('text').textContent;
+    g.dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise(r => setTimeout(r, 200));
+    const spread = document.querySelectorAll('#map-svg .camp-spider .camp-dot').length, hidden = g.getAttribute('display') === 'none';
+    const mid = document.querySelector('#map-svg .camp-spider circle:not(.camp-dot)'); mid.dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise(r => setTimeout(r, 100));
+    return { n, spread, hidden, closed: document.querySelectorAll('#map-svg .camp-spider').length === 0 && g.getAttribute('display') !== 'none' };
+  });
+  ok(sp.spread === sp.n && sp.hidden && sp.closed, 'map: a click spreads the cluster into its ' + sp.n + ' camps, the centre closes it again');
+  const pm = await br.newPage({ viewport: { width: 390, height: 800 } });
+  await sw(pm, () => { zoomContinent('Europe'); });
+  const mi = await pm.evaluate(() => ({ vis: document.getElementById('map-info').classList.contains('vis'), disp: getComputedStyle(document.getElementById('map-info')).display }));
+  ok(mi.vis && mi.disp === 'none', 'map on a phone: the country list on the left is hidden (display: ' + mi.disp + ')');
+  await pm.close();
+}
 ok(!errs.length, 'no page errors: ' + errs.join(' | '));
 console.log(`\n${pass} passed, ${fail} failed`);
 await br.close(); srv.close(); process.exit(fail ? 1 : 0);
