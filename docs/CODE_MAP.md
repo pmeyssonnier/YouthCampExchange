@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `e200d5e`, 2026-12-25 19:39 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `13f9950`, 2026-12-25 21:33 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -68,14 +68,14 @@
 | Module | Lines | Size | Role |
 |---|---:|---:|---|
 | `js/zip.js` | 126 | 7.5 KB | bounded ZIP reading (limits against booby-trapped archives) — shared |
-| `js/tracker-storage.js` | 22 | 1.0 KB | rows + localStorage persistence |
+| `js/tracker-storage.js` | 37 | 1.7 KB | rows + localStorage persistence |
 | `js/tracker-parser.js` | 158 | 9.1 KB | file ingestion: zip, xlsx forms, commitment, attachments |
 | `js/tracker-export.js` | 31 | 2.0 KB | CSV export for Excel |
 | `js/tracker-ui.js` | 76 | 6.5 KB | table, filters, sorting, stats — runs render() |
 
 **`js/zip.js`** — `zipBudget`, `zipCheckSize`, `zipDirectory` (validated central directory, no decompression), `zipNames` (file names of an archive without decompressing), `inflateRaw` (native inflate), `unzip` (parse a zip into [{name,data}] within ZIP_LIMITS)
 
-**`js/tracker-storage.js`** — `save` (persist rows), `clearAll` (wipe rows)
+**`js/tracker-storage.js`** — `saveWarn`, `save` (persist rows), `clearAll` (wipe rows)
 
 **`js/tracker-parser.js`** — `decodeEnt` (XML entities), `textOf` (concat <t> runs), `parseShared` (sharedStrings table), `getCell` (read one cell), `norm` (normalise for matching), `rowKey` (row identity), `handleFiles` (dispatch dropped files (zip first-class)), `serialToDmy`, `parseForm` (extract a form into a row), `findRowByName` (match a file to a row), `matchCommit` (commitment + club-signature detection), `matchAux` (photo / payment proof)
 
@@ -189,9 +189,9 @@
 | `camps_data.js` | 78.2 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
 | `districts_data.js` | 8.2 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 56.8 KB | what changed in each version |
+| `CHANGELOG.md` | 57.2 KB | what changed in each version |
 | `yce_form_filler.html` | 14.0 KB | filler HTML shell + styles |
-| `yce_tracker.html` | 9.0 KB | tracker HTML shell + styles |
+| `yce_tracker.html` | 9.3 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |
 | `yce_camps.html` | 1.0 KB | old camp manager address — redirects to yce_admin.html#camps |
 | `js/toolnav.js` | 1.3 KB | tool menu under the header of every tool page |

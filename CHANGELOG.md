@@ -5,6 +5,10 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.45.2 — 2026-12-25
+
+- **Tracker: saving problems are shown.** When the browser cannot save the table (storage full or blocked), a warning stays on screen until saving works again and advises to export the CSV; before, the latest statuses and notes were lost without a word. Rows that cannot be read back at opening are reported too, and *Clear all* erases the saved rows even when the storage is full.
+
 ## 1.45.1 — 2026-12-25
 
 - **Form: "Clear form" really clears.** An automatic save still pending when the button was pressed could write the personal data back just after the erase. Saving now stops as soon as the form is cleared, and the page says so if the browser refuses to erase something.
