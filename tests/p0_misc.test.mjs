@@ -369,6 +369,15 @@ ok(r.mdy[0] === null && r.mdy[1] === '15-07-2027' && r.mdy[2] === null, 'directo
   ok(ts.n >= 10 && /Chloé/.test(ts.txt) && /Oulu/.test(ts.txt) && /Kuopio/.test(ts.txt) && /Helsinki/.test(ts.txt), 'testimonials: the four Finland messages are listed (' + ts.n + ' cards)');
   ok(!/Loix|Cornuchamp|Braives|hotmail|csa-enghien|Duyckaerts|Appert|Jacquerye|Leterme/i.test(ts.html), 'testimonials: only first names, no address, e-mail or surname');
 }
+
+// onglet Camps : pastille « unsaved » tant que les camps ne sont pas enregistrés ; l'onglet Site prévient que son bouton ne les enregistre pas
+{
+  await pg.goto(B + 'yce_admin.html#camps'); await pg.waitForTimeout(500);
+  const m = await pg.evaluate(() => { const before = document.getElementById('tab-camps').textContent; toggleFull(CAMPS_W.findIndex(c => c.detail)); const after = document.getElementById('tab-camps').textContent;
+    return { before, after, hint: /Camps<\/b> tab with <b>Save to the site/.test(document.getElementById('save').parentNode.parentNode.innerHTML) }; });
+  ok(!/unsaved/.test(m.before) && /Camps ● unsaved/.test(m.after), 'Camps tab shows a mark while camp changes are unsaved: ' + m.before + ' -> ' + m.after);
+  ok(m.hint, 'Site tab: the save hint says that camps are saved from the Camps tab');
+}
 ok(!errs.length, 'no page errors: ' + errs.join(' | '));
 console.log(`\n${pass} passed, ${fail} failed`);
 await br.close(); srv.close(); process.exit(fail ? 1 : 0);

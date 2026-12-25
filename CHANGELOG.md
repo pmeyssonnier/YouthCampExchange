@@ -5,6 +5,10 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.42.2 — 2026-12-27
+
+- **Administration: camp changes and the other save button.** The *Save the data* button of the *Site & season* tab does not save the camps (list, ⛔ Full tags…): they are saved from the *Camps* tab with *Save to the site*. Pressing the wrong one only answered « Nothing changed ». Now the *Camps* tab shows « ● unsaved » while camp changes are not saved, the *Site & season* save warns when camp changes are pending (and says so in its « Nothing changed » answer), and its help text names the right button.
+
 ## 1.42.1 — 2026-12-27
 
 - **Four new testimonials from Finland (summer 2026)** in the *Testimonials* section: Chloé (back from Finland), Camille (Helsinki), Amaé (Kuopio) and Camille (Oulu & Kalajoki). Only first names and the place are shown; the French messages are translated, which a short note says. Addresses and names of the people who received the messages are not reproduced.

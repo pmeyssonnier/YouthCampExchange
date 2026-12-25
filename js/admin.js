@@ -115,6 +115,9 @@ function buildDistrictsLiteral(){
 }
 async function saveData(){
   const btn=document.getElementById("save");btn.disabled=true;
+  // ce bouton n'enregistre PAS la liste des camps (onglet Camps, « Save to the site »)
+  const campsDirty=typeof DIRTY!=="undefined"&&DIRTY;
+  if(campsDirty)log("⚠ You have unsaved <b>camp</b> changes (camps, ⛔ Full tags…). This button does not save them: open the <b>Camps</b> tab and press <b>💾 Save to the site</b>.","warn");
   try{
     const season=document.getElementById("in-season").value.trim();
     const year=document.getElementById("in-year").value.trim();
@@ -144,7 +147,7 @@ async function saveData(){
     const changes=[];
     if(src!==b64ToUtf8(cur.content))changes.push({path:"camps_data.js",b64:utf8ToB64(src),sha:cur.sha});
     if(srcD!==b64ToUtf8(curD.content))changes.push({path:"districts_data.js",b64:utf8ToB64(srcD),sha:curD.sha});
-    if(!changes.length){log("Nothing changed — no commit made.","info");btn.disabled=false;return;}
+    if(!changes.length){log("Nothing changed — no commit made."+(campsDirty?" (Camp changes are saved from the Camps tab, not here.)":""),"info");btn.disabled=false;return;}
     const sha=await commitFiles(changes,"Admin: update "+changes.map(function(c){return c.path;}).join(" + ")
       +" (season "+season+")");
     log("Data saved in one commit <b>"+sha.slice(0,7)+"</b> ("+changes.map(function(c){return esc(c.path);}).join(", ")+"). The site republishes in ~2 minutes.","ok");
