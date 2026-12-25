@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `4ec197a`, 2026-12-25 23:04 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `8255e35`, 2026-12-25 23:05 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -186,10 +186,10 @@
 
 | File | Size | Role |
 |---|---:|---|
-| `camps_data.js` | 77.2 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
+| `camps_data.js` | 77.1 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
 | `districts_data.js` | 8.2 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 60.3 KB | what changed in each version |
+| `CHANGELOG.md` | 60.4 KB | what changed in each version |
 | `yce_form_filler.html` | 14.0 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.3 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |
