@@ -5,6 +5,10 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.45.8 — 2026-12-25
+
+- **Iceland, Stykkishólmur 2027: camp dates confirmed** (5 to 16 July 2027); the "dates to be confirmed" sentence is removed from the camp sheet.
+
 ## 1.45.7 — 2026-12-25
 
 - **Camp data confirmed.** Namaste India: contact phone corrected to an Indian number (it read as a Sri Lankan one). Bursa: working link to the Instagram page. Application deadlines confirmed, "to verify" note removed: Netherlands camps 1 and 2 (15 March 2027), Iceland, Elim and Banyuwangi (31 March 2027). The family stays of Bursa, René Cornillon and Charlie Shaw, which take place during the camp, are confirmed as they are.
