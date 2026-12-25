@@ -76,7 +76,7 @@ function render(){
           +'</div><span class="hint" id="id-req"></span>'
           +'<label class="hint" style="display:flex;gap:6px;align-items:flex-start;cursor:pointer;margin-top:4px"><input type="checkbox" id="id-later" onchange="idLaterToggle(this)" style="width:auto;margin-top:2px">'
           +'<span>My passport is being renewed: I will send the scan later (your district coordinator will remind you).</span></label>'
-          +'<span class="hint">Saved as its own file in the downloaded dossier. For your privacy it is not kept in this browser: add it again if you reload the page.</span></div>';
+          +'<span class="hint">Saved as its own file in the downloaded dossier. Kept only in this browser, for 30 days at most: on a shared computer, click 🗑 Clear form when you have finished.</span></div>';
         return;
       }
       if(f.commitCard){

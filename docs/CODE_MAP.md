@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `a6e1827`, 2026-12-25 18:06 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `fb8560f`, 2026-12-25 19:14 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -36,7 +36,7 @@
 | `js/docx.js` | 173 | 9.5 KB | Commitment: text, validation, signed Word generation |
 | `js/signatures.js` | 141 | 7.5 KB | signature pads + pasting signatures into the workbook |
 | `js/attachments.js` | 179 | 9.6 KB | pass photo & payment proof |
-| `js/storage.js` | 144 | 6.4 KB | local draft persistence |
+| `js/storage.js` | 183 | 9.0 KB | local draft persistence |
 | `js/club-signing.js` | 84 | 4.7 KB | ?sign=club remote counter-signing |
 | `js/sections.js` | 164 | 10.5 KB | declarative form definition (SECTIONS, camps list, mode flags) |
 | `js/country.js` | 129 | 6.8 KB | default country, dial codes, phone normalisation |
@@ -53,7 +53,7 @@
 
 **`js/attachments.js`** — `fmtSize`, `dataUrlBytes`, `shrinkImage`, `tooSmallMsg`, `reducedNote`, `photoPick` (photo upload + downscale 800px), `photoShow` (preview), `photoClear` (remove), `readDoc`, `docShow`, `payPick` (proof upload (PDF as-is, images 1600px)), `payShow` (preview), `payClear` (remove), `idRequirement`, `idLabel`, `idPick`, `idShow`, `idClear`, `idLaterToggle`, `letterPick`, `letterShow`, `letterClear`
 
-**`js/storage.js`** — `saveDraft` (persist everything (debounced)), `filesOp`, `saveFile`, `restoreFiles`, `restoreDraft` (restore everything), `restoreDraftText`, `clearForm` (wipe + reload)
+**`js/storage.js`** — `saveWarn`, `saveDraft` (persist everything (debounced)), `filesOp`, `saveFile`, `restoreFiles`, `restoreDraft` (restore everything), `restoreDraftText`, `clearForm` (wipe + reload)
 
 **`js/club-signing.js`** — `loadDossier`, `commitPreview`, `signCommitmentFile` (insert club signature at bookmark)
 
@@ -189,8 +189,8 @@
 | `camps_data.js` | 78.2 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
 | `districts_data.js` | 8.2 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 55.8 KB | what changed in each version |
-| `yce_form_filler.html` | 13.8 KB | filler HTML shell + styles |
+| `CHANGELOG.md` | 56.8 KB | what changed in each version |
+| `yce_form_filler.html` | 14.0 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.0 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |
 | `yce_camps.html` | 1.0 KB | old camp manager address — redirects to yce_admin.html#camps |

@@ -116,7 +116,7 @@ function payShow(){docShow("pay",PAY,"🧾 Click to add the payment proof<br>(PD
 function payClear(e){e.stopPropagation();PAY.dataUrl=null;PAY.name=null;PAY.ext=null;payShow();upd();}
 
 // -------------------- copie du passeport ou de la carte d'identité --------------------
-// Pièce sensible : jamais gardée dans le brouillon du navigateur (à rajouter après un rechargement),
+// Pièce sensible : gardée 30 jours au plus dans ce navigateur (IndexedDB, voir storage.js),
 // jointe au dossier complet mais pas à la copie destinée au président de club.
 const IDDOC={dataUrl:null,name:null,ext:null};
 let IDLATER=false; // passeport en cours de renouvellement : le scan suivra (ce choix, lui, est gardé dans le brouillon)
