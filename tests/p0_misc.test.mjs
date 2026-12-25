@@ -325,6 +325,42 @@ ok(r.mdy[0] === null && r.mdy[1] === '15-07-2027' && r.mdy[2] === null, 'directo
   ok(!/\b(janvier|février|mars|avril|juin|juillet|août|septembre|octobre|novembre|décembre)\b|\b(janv|févr|avr|juil|sept|oct|nov|déc|lun|mar|mer|jeu|ven|sam|dim)\./i.test(d.sheet.split('\n').filter(l => /20\d\d/.test(l) && l.length < 60).join(' ') + ' ' + d.month + ' ' + d.qzn + ' ' + d.week + ' ' + d.row), 'no French month or weekday left on the camp sheet, the table and the period filter');
   ok(/^Wk /.test(d.week.split(' ')[0] + ' ') && d.tab === 'Half-month', 'period filter labels in English: ' + d.tab + ' / ' + d.week.slice(0, 30));
 }
+
+// bandeau d'annonce 2027 + date de mise à jour de la liste des camps
+{
+  await pg.goto(B + 'index.html'); await pg.waitForTimeout(500);
+  const ban = await pg.evaluate(() => document.getElementById('announce').innerText);
+  ok(/Registrations for 2027 are open\. Follow us on Facebook for updates\./.test(ban) && !/2026 are closed|info session/.test(ban), 'announcement banner for 2027: ' + ban);
+  const upd = await pg.evaluate(() => ({ txt: document.getElementById('list-updated').textContent, shown: document.getElementById('list-updated').offsetHeight > 0, c: UPDATED }));
+  ok(/^\d{4}-\d{2}-\d{2}$/.test(upd.c) && upd.shown && /^Camp list updated on \d{1,2} [A-Z][a-z]+ \d{4}$/.test(upd.txt), 'camp list update date shown: ' + upd.txt);
+  await pg.goto(B + 'yce_admin.html#camps'); await pg.waitForTimeout(500);
+  const st = await pg.evaluate(() => ({
+    a: stampUpdated('const YEAR = "2027";\nconst UPDATED = "2026-01-01";\nconst RAW = [];', '2026-12-31'),
+    b: stampUpdated('const YEAR = "2027";\nconst RAW = [];', '2026-12-31') }));
+  ok(/const UPDATED = "2026-12-31";/.test(st.a) && !/2026-01-01/.test(st.a), 'save replaces the update date');
+  ok(/const YEAR = "2027";\nconst UPDATED = "2026-12-31";\nconst RAW/.test(st.b), 'save adds the update date when the file has none');
+}
+
+// camp complet : étiquette « Full » (liste, carte, fiche) + interrupteurs de l'administration
+{
+  await pg.goto(B + 'index.html'); await pg.waitForTimeout(500);
+  const pub = await pg.evaluate(() => { const i = CAMPS.findIndex(c => !c.full); const cnt0 = document.querySelectorAll('#tbody .cc-full').length;
+    CAMPS[i].full = true; renderTable(); const row = document.querySelectorAll('#tbody .cc-full').length;
+    showCampDetail(i); const head = document.getElementById('md-country').innerHTML; const chips = typeChips(CAMPS[i]);
+    CAMPS[i].full = false; renderTable(); return { cnt0, row, head, chips, after: document.querySelectorAll('#tbody .cc-full').length }; });
+  ok(pub.cnt0 === 0 && pub.row === 1 && pub.after === 0, 'public list: a full camp gets the Full chip, others none (' + pub.cnt0 + '/' + pub.row + '/' + pub.after + ')');
+  ok(/full-tag/.test(pub.head) && /Camp full/.test(pub.head) && /cc-full/.test(pub.chips), 'camp sheet shows the Camp full tag');
+  await pg.goto(B + 'yce_admin.html#camps'); await pg.waitForTimeout(500);
+  const ad = await pg.evaluate(() => { const i = CAMPS_W.findIndex(c => c.detail); delete CAMPS_W[i].detail.website;
+    const shown0 = (openEdit(i), document.getElementById('e-full').value); closeEdit();
+    toggleFull(i); const onFlag = CAMPS_W[i].full, badge = /FULL/.test(document.getElementById('tbody').innerText), btn = /Reopen/.test(document.getElementById('tbody').innerText);
+    openEdit(i); const shown1 = document.getElementById('e-full').value; document.getElementById('e-full').value = 'No'; saveEdit(); const off = CAMPS_W[i].full;
+    openEdit(i); document.getElementById('e-full').value = 'Yes'; saveEdit(); const on = CAMPS_W[i].full;
+    const keys = Object.keys(CAMPS_W[i]); toggleFull(i); const gone = CAMPS_W[i].full;
+    return { shown0, onFlag, badge, btn, shown1, off, on, gone, order: keys.indexOf('full') < keys.indexOf('age_requirements') }; });
+  ok(ad.shown0 === 'No' && ad.onFlag === true && ad.badge && ad.btn, 'admin list: Mark full sets the flag, shows FULL and offers Reopen');
+  ok(ad.shown1 === 'Yes' && ad.off === undefined && ad.on === true && ad.gone === undefined, 'edit card switch and list toggle agree (Yes sets full: true, No removes it)');
+}
 ok(!errs.length, 'no page errors: ' + errs.join(' | '));
 console.log(`\n${pass} passed, ${fail} failed`);
 await br.close(); srv.close(); process.exit(fail ? 1 : 0);

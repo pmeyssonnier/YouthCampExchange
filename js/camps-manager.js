@@ -10,7 +10,7 @@ let ARCH=[];              // camps archivés (camps_archive.json)
 let CONT="",DIRTY=false, CONNECTED=false, VIEW="active", EDIT_I=-1, EDIT_C=null, EDIT_NEW=false, REVIEW=null;
 let SORT_K="country", SORT_D=1; // tri du tableau (clic sur les en-têtes)
 
-const TOP_KEYS=["continent","country","state","district","camp_name","inclusive","winter","age_requirements","fee",
+const TOP_KEYS=["continent","country","state","district","camp_name","inclusive","winter","full","age_requirements","fee",
   "camp_starts","camp_ends","family_stay_starts","family_stay_ends","family_stay2_starts","family_stay2_ends","detail"];
 const DET_KEYS=["location","description","host_family_activities","languages","website","flyer_url",
   "application_deadline","participants","contact_name","contact_email","contact_phone","lat","lon"];
@@ -58,10 +58,10 @@ function render(){
   tb.innerHTML=rows.map(function(c){
     const sn=seasonOf(c), cur=sn===String(SEASON).replace(/\D+/g,"-");
     const act=VIEW==="active"
-      ?'<button class="btn2" onclick="openEdit('+c._i+')">✏ Edit</button> <button class="btn2" onclick="archiveCamp('+c._i+')">🗄 Archive</button>'
+      ?'<button class="btn2" onclick="openEdit('+c._i+')">✏ Edit</button> <button class="btn2" onclick="toggleFull('+c._i+')" title="Switch the « Full » tag of this camp on the public site">'+(c.full?"↩ Reopen":"⛔ Mark full")+'</button> <button class="btn2" onclick="archiveCamp('+c._i+')">🗄 Archive</button>'
       :'<button class="btn2" onclick="restoreCamp('+c._i+')">↩ Restore</button> <button class="btn2 danger" onclick="deleteCamp('+c._i+')">✕ Delete</button>';
     return "<tr><td>"+esc(c.country)+"</td>"
-      +'<td><span class="camp-nm">'+esc(c.camp_name)+"</span>"
+      +'<td><span class="camp-nm">'+esc(c.camp_name)+"</span>"+(c.full?' <span class="sub" style="color:var(--red);font-weight:700">⛔ FULL</span>':"")
       +(VIEW==="archived"&&c.archived_on?'<div class="sub">archived '+esc(c.archived_on)+"</div>":"")+"</td>"
       +'<td class="dt">'+esc(c.camp_starts||"—")+" → "+esc(c.camp_ends||"—")+"</td>"
       +'<td class="dt">'+esc(c.family_stay_starts||"—")+" → "+esc(c.family_stay_ends||"—")+"</td>"
@@ -117,6 +117,7 @@ function openEdit(i){
     +fldHtml("e-languages","Languages (comma-separated)",(d.languages||[]).join(", "),"g1")
     +fldHtml("e-inclusive","♿ Inclusion / special camp (disability, special needs)",c.inclusive,"g2","yesno")
     +fldHtml("e-winter","❄ Winter camp",c.winter,"g2","yesno")
+    +fldHtml("e-full","⛔ Camp full (no more places) — tagged « Full » on the public site",c.full,"g2","yesno")
     +fldHtml("e-description","Camp activities / description",d.description,"g6","textarea")
     +fldHtml("e-host_family_activities","Host family activities",d.host_family_activities,"g6","textarea")
     +fldHtml("e-website","Official website",d.website,"g2")
@@ -179,6 +180,7 @@ function saveEdit(){
   if(c.district)nc.district=c.district;
   if(gv("e-inclusive")==="Yes")nc.inclusive=true;
   if(gv("e-winter")==="Yes")nc.winter=true;
+  if(gv("e-full")==="Yes")nc.full=true;
   nc.camp_name=name;nc.age_requirements=gv("e-age_requirements")||"";nc.fee=gv("e-fee");
   nc.camp_starts=gv("e-camp_starts");nc.camp_ends=gv("e-camp_ends");
   nc.family_stay_starts=gv("e-family_stay_starts");nc.family_stay_ends=gv("e-family_stay_ends");
@@ -262,7 +264,19 @@ function validDmy(s){
   return d.getFullYear()===+m[3]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[1];
 }
 
+// Interrupteur « camp complet » de la liste : pose ou retire l'étiquette Full du site public (champ full)
+function toggleFull(i){
+  const c=CAMPS_W[i];if(!c)return;
+  if(c.full)delete c.full;else c.full=true;
+  markDirty();render();
+  log((c.full?"Marked full: ":"Reopened: ")+esc(c.camp_name)+" — remember to Save to the site.","ok");
+}
 // -------------------- enregistrement vers le site --------------------
+// Date « liste mise à jour le… » affichée sur le site : const UPDATED de camps_data.js (ajoutée après YEAR si absente)
+function stampUpdated(src,day){
+  if(/const UPDATED = "[^"]*";/.test(src))return src.replace(/const UPDATED = "[^"]*";/,function(){return 'const UPDATED = "'+day+'";';});
+  return src.replace(/(const YEAR = "[^"]*";\n)/,function(m){return m+'const UPDATED = "'+day+'";\n';});
+}
 async function saveSite(){
   const btn=document.getElementById("save-site");btn.disabled=true;
   try{
@@ -272,7 +286,9 @@ async function saveSite(){
     let src=b64ToUtf8(cur.content);
     const span=rawSpan(src);
     if(!span)throw new Error("RAW block not found");
+    const before=src;
     src=src.slice(0,span[0])+JSON.stringify(clean)+src.slice(span[1]);
+    if(src!==before)src=stampUpdated(src,new Date().toISOString().slice(0,10)); // la date ne bouge que si la liste a changé
     const changes=[];
     if(src!==b64ToUtf8(cur.content))changes.push({path:"camps_data.js",b64:utf8ToB64(src),sha:cur.sha});
     const body=JSON.stringify({updated:new Date().toISOString().slice(0,10),count:ARCH.length,archive:ARCH},null,1)+"\n";

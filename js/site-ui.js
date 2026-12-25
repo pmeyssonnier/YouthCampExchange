@@ -14,6 +14,15 @@
   document.getElementById('brx-meta').innerHTML=chips.map(c=>`<span class="brx-chip">${c}</span>`).join('');
 })();
 
+// "Camp list updated on …" — date written by the administration at each save (UPDATED, camps_data.js)
+(function(){
+  const e=document.getElementById('list-updated');
+  if(!e||typeof UPDATED==='undefined')return;
+  const d=new Date(UPDATED+'T00:00:00');
+  if(isNaN(d))return;
+  e.textContent='Camp list updated on '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+})();
+
 // home page personalisation from the SITE constant + animated gallery (districts_data.js)
 (function(){
   if(typeof SITE==='undefined')return;

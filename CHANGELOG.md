@@ -5,6 +5,20 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.41.1 — 2026-12-25
+
+- The introduction of the camp explorer no longer promises "contacts" on the camp sheets (they have been reserved for the coordinators since 1.26.0): « Click any camp for full details, dates and fees. »
+
+## 1.41.0 — 2026-12-25
+
+- **"Camp full" switch.** In the Camps tab of the administration, each active camp has a **⛔ Mark full / ↩ Reopen** button, and the camp edit card has a *Camp full* Yes/No field. A full camp is tagged **⛔ Full** (red) in the camp directory, the cards, the map panel and on its sheet (« ⛔ Camp full »); the camp stays visible. The tag is saved with *Save to the site* (field `full` of the camp).
+
+## 1.40.0 — 2026-12-25
+
+- **Announcement banner:** « 📢 Registrations for 2027 are open. Follow us on Facebook for updates. » (the text was still the 2026 closing notice).
+- **"Camp list updated on …" on the public site**, under the title of the camp explorer. The date is the `UPDATED` constant of `camps_data.js`; the administration rewrites it each time a *Save to the site* changes the list of camps (a save without any change leaves the date alone).
+- `.gitignore`: the files left by `npx skills add` (`.agents/`, `.claude/skills/`, `skills-lock.json`) are no longer proposed for commit.
+
 ## 1.39.2 — 2026-12-25
 
 - **New camp: Lions Banyuwangi Youth Camp – The Dawn of Tomorrow's Leaders** (Indonesia, Asia): host families in Jakarta from 10 July, camp at Banyuwangi (East Java) with the flight on 16 July and departure on 23 July (optional 5-day Bali tour, 23–28 July); 17–22 years; 800 EURO; 24 participants; English. The flyer gives no year and a deadline of 31 March 2026, so the dates and the deadline are shown as 2027 and the deadline is marked *to be verified*. The contact (name, e-mail, phone) is stored with the camp and, as for every camp, is not shown on the public camp sheet.
