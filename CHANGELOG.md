@@ -5,6 +5,10 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.39.2 — 2026-12-25
+
+- **New camp: Lions Banyuwangi Youth Camp – The Dawn of Tomorrow's Leaders** (Indonesia, Asia): host families in Jakarta from 10 July, camp at Banyuwangi (East Java) with the flight on 16 July and departure on 23 July (optional 5-day Bali tour, 23–28 July); 17–22 years; 800 EURO; 24 participants; English. The flyer gives no year and a deadline of 31 March 2026, so the dates and the deadline are shown as 2027 and the deadline is marked *to be verified*. The contact (name, e-mail, phone) is stored with the camp and, as for every camp, is not shown on the public camp sheet.
+
 ## 1.39.1 — 2026-12-02
 
 - **New camp: Lions International Youth Exchange Camp Elim** (Australia, Oceania): travelling adventure camp around Sydney, the Blue Mountains and Newcastle; camp 20–28 June, family stay 28 June – 18 July; boys 16–17, girls 18; 1100 AUD; English; supportive of type 1 diabetic applicants; campers are video-interviewed before acceptance. The flyer is dated 2026, so the dates and the deadline (31 March) are shown as 2027 and the deadline is marked *to be verified*, as for the Iceland camp. The contact (name, e-mail, phone) is stored with the camp and, as for every camp, is not shown on the public camp sheet.
