@@ -5,6 +5,14 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.45.1 — 2026-12-25
+
+- **Form: "Clear form" really clears.** An automatic save still pending when the button was pressed could write the personal data back just after the erase. Saving now stops as soon as the form is cleared, and the page says so if the browser refuses to erase something.
+- **Form: a replaced scan or letter is always the one kept.** A new file with the same name and the same size as the previous one was not saved, so the old document came back after a refresh. If a new file cannot be saved, the old one is no longer left in its place.
+- **Form: saving problems are shown.** A warning stays above the buttons while the answers, the ID scan, the letter or the payment proof cannot be kept in the browser (storage full or blocked, payment proof too big).
+- **Form: a scan or letter older than 30 days is erased from the browser** when the form is opened, not only left out, and the candidate is asked to add it again.
+- The form and the README said that the ID scan is not kept in the browser; they now say that it is, for 30 days at most.
+
 ## 1.45.0 — 2026-12-26
 
 - **Map: close camps are grouped.** In the country view, camps whose points would overlap (less than about 17 px apart) become one numbered gold disc; hovering it lists the camps, a click spreads them out around it so each one is a clickable point again (the camp sheet opens), and a click on the small central dot closes the fan.

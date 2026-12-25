@@ -8,8 +8,19 @@ const DRAFT_KEY="yce_form_draft_"+YEAR;
 const DRAFT_MAX_DAYS=30;
 let DRAFT_INFO="";
 let saveTimer=null;
+let CLEARING=false; // « Clear form » en cours : plus aucun enregistrement jusqu'au rechargement
+// problèmes d'enregistrement en cours, affichés tant qu'ils durent (la barre de statut, elle, est vite remplacée)
+const SAVE_WARN={};
+function saveWarn(key,msg){
+  if(msg)SAVE_WARN[key]=msg;else delete SAVE_WARN[key];
+  const el=document.getElementById("save-warn");if(!el)return;
+  const txt=Object.keys(SAVE_WARN).map(function(k){return "\u26a0 "+SAVE_WARN[k];}).join("\n");
+  if(el.textContent!==txt)el.textContent=txt;
+  el.hidden=!txt;
+}
 function saveDraft(){
-  if(SIGN_MODE)return;
+  if(SIGN_MODE||CLEARING)return;
+  const payFits=!PAY.dataUrl||PAY.dataUrl.length<2500000;
   try{
     const v={},t={};
     SECTIONS.forEach(function(sec){sec.fields.forEach(function(f){
@@ -22,15 +33,20 @@ function saveDraft(){
     const au={};
     ["G20","G22"].forEach(function(r){const el=document.getElementById("f-"+r);
       if(el&&el.dataset.auto==="1")au[r]=1;});
-    localStorage.setItem(DRAFT_KEY,JSON.stringify({ts:Date.now(),v:v,x:XSTATE,t:t,s:sg,a:au,p:PHOTO.dataUrl?{d:PHOTO.dataUrl,w:PHOTO.w,h:PHOTO.h}:null,cm:COMMIT.agreed?{d:COMMIT.date}:null,pay:(PAY.dataUrl&&PAY.dataUrl.length<2500000)?{d:PAY.dataUrl,n:PAY.name,e:PAY.ext}:null,idl:IDLATER}));
-  }catch(e){}
+    localStorage.setItem(DRAFT_KEY,JSON.stringify({ts:Date.now(),v:v,x:XSTATE,t:t,s:sg,a:au,p:PHOTO.dataUrl?{d:PHOTO.dataUrl,w:PHOTO.w,h:PHOTO.h}:null,cm:COMMIT.agreed?{d:COMMIT.date}:null,pay:(PAY.dataUrl&&payFits)?{d:PAY.dataUrl,n:PAY.name,e:PAY.ext}:null,idl:IDLATER}));
+    saveWarn("text","");
+    saveWarn("pay",payFits?"":"The payment proof is too big to be kept in this browser: add it again if you reload the page.");
+  }catch(e){
+    saveWarn("text","Your latest changes are not being saved in this browser (storage full or blocked). Generate the file before you close this page.");
+  }
   saveFile("id",IDDOC);saveFile("letter",LETTER);
 }
 // pièces jointes volumineuses (scan du passeport, lettre) : IndexedDB, car localStorage est limité à ~5 Mo.
 // Même durée de vie que le brouillon (30 jours) ; 🗑 Clear form les efface.
 const FILE_KEYS={id:DRAFT_KEY+":id",letter:DRAFT_KEY+":letter"};
 let FILES_READY=false;
-const FILES_SAVED={id:null,letter:null};
+const FILES_SAVED={id:null,letter:null}; // dernière version enregistrée : {n:nom,d:contenu} ; null = inconnue
+const FILE_NAMES={id:"ID document scan",letter:"host-family letter"};
 function filesOp(mode,fn){
   return new Promise(function(resolve,reject){
     if(typeof indexedDB==="undefined"){reject(new Error("no indexedDB"));return;}
@@ -38,46 +54,64 @@ function filesOp(mode,fn){
     rq.onupgradeneeded=function(){rq.result.createObjectStore("files");};
     rq.onerror=function(){reject(rq.error);};
     rq.onsuccess=function(){
-      const db=rq.result,tx=db.transaction("files",mode),out=fn(tx.objectStore("files"));
+      const db=rq.result,tx=db.transaction("files",mode);
       tx.oncomplete=function(){db.close();resolve(out&&out.result);};
       tx.onerror=tx.onabort=function(){db.close();reject(tx.error);};
+      let out;
+      try{out=fn(tx.objectStore("files"));}catch(e){reject(e);tx.abort();}
     };
   });
 }
 function saveFile(kind,obj){
-  if(!FILES_READY||SIGN_MODE)return;
-  const sig=obj.dataUrl?obj.name+"|"+obj.dataUrl.length:"";
-  if(FILES_SAVED[kind]===sig)return;
-  FILES_SAVED[kind]=sig;
+  if(!FILES_READY||CLEARING||SIGN_MODE)return;
+  // comparaison du contenu lui-même : une pièce remplacée peut avoir le même nom et la même taille
+  const now={n:obj.dataUrl?obj.name:"",d:obj.dataUrl||""},was=FILES_SAVED[kind];
+  if(was&&was.n===now.n&&was.d===now.d)return;
+  FILES_SAVED[kind]=now;
   filesOp("readwrite",function(st){
-    if(obj.dataUrl)st.put({ts:Date.now(),d:obj.dataUrl,n:obj.name,e:obj.ext},FILE_KEYS[kind]);
+    if(now.d)st.put({ts:Date.now(),d:now.d,n:now.n,e:obj.ext},FILE_KEYS[kind]);
     else st.delete(FILE_KEYS[kind]);
-  }).catch(function(){FILES_SAVED[kind]=null;});
+  }).then(function(){
+    if(FILES_SAVED[kind]!==now)return;
+    saveWarn(kind,"");if(now.d)saveWarn("old-"+kind,"");
+  },function(){
+    if(FILES_SAVED[kind]!==now)return; // une version plus récente est déjà en cours d'enregistrement
+    FILES_SAVED[kind]=null;            // nouvel essai à la prochaine modification
+    if(now.d){
+      saveWarn(kind,"The "+FILE_NAMES[kind]+" could not be saved in this browser: add it again if you reload the page.");
+      // l'ancienne version ne doit pas revenir à la place de la nouvelle
+      filesOp("readwrite",function(st){st.delete(FILE_KEYS[kind]);}).catch(function(){});
+    }else if(was&&was.d)saveWarn(kind,"The "+FILE_NAMES[kind]+" you removed could not be erased from this browser.");
+  });
 }
 function restoreFiles(hasDraft){
   const done=function(){FILES_READY=true;};
   if(SIGN_MODE||typeof indexedDB==="undefined"){done();return;}
+  const expired=function(r){return !r||!r.ts||Date.now()-r.ts>DRAFT_MAX_DAYS*86400000;};
   filesOp("readwrite",function(st){
-    // pièces des autres saisons, ou sans brouillon valide : effacées
+    const g={id:st.get(FILE_KEYS.id),letter:st.get(FILE_KEYS.letter)};
+    // pièces des autres saisons, sans brouillon valide ou trop anciennes : effacées
     const rq=st.openCursor();
     rq.onsuccess=function(){
       const c=rq.result;if(!c)return;
-      if(!hasDraft||(typeof c.key==="string"&&c.key.indexOf(DRAFT_KEY+":")!==0))c.delete();
+      if(!hasDraft||expired(c.value)||String(c.key).indexOf(DRAFT_KEY+":")!==0)c.delete();
       c.continue();
     };
-    const g={id:st.get(FILE_KEYS.id),letter:st.get(FILE_KEYS.letter)};
     return {get result(){return g;}};
   }).then(function(g){
     if(!hasDraft)return;
     [["id",IDDOC,idShow],["letter",LETTER,letterShow]].forEach(function(a){
-      const r=g[a[0]].result;
-      if(!r||!r.d||(r.ts&&Date.now()-r.ts>DRAFT_MAX_DAYS*86400000))return;
+      const k=a[0],r=g[k].result;
+      if(!r||!r.d||a[1].dataUrl)return; // une pièce ajoutée entre-temps n'est pas remplacée par l'ancienne
+      if(expired(r)){
+        saveWarn("old-"+k,"The "+FILE_NAMES[k]+" was added more than "+DRAFT_MAX_DAYS+" days ago and has been erased from this browser: please add it again.");
+        return;
+      }
       a[1].dataUrl=r.d;a[1].name=r.n;a[1].ext=r.e;
-      FILES_SAVED[a[0]]=r.n+"|"+r.d.length;
+      FILES_SAVED[k]={n:r.n,d:r.d};
       a[2]();
     });
-    upd();
-  }).catch(function(){}).then(done);
+  }).catch(function(){}).then(function(){done();upd();});
 }
 function restoreDraft(){
   const had=restoreDraftText();
@@ -134,10 +168,15 @@ function restoreDraftText(){
 }
 function clearForm(){
   if(!confirm("Erase all entered data and restart with a blank form?"))return;
-  try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
-  FILES_READY=false;
-  const go=function(){location.reload();};
-  filesOp("readwrite",function(st){st.clear();}).then(go,go);
+  // l'enregistrement automatique en attente (300 ms) réécrirait les données juste après l'effacement
+  CLEARING=true;clearTimeout(saveTimer);
+  let failed=false;
+  try{localStorage.removeItem(DRAFT_KEY);}catch(e){failed=true;}
+  const files=typeof indexedDB==="undefined"?Promise.resolve():filesOp("readwrite",function(st){st.clear();});
+  files.catch(function(){failed=true;}).then(function(){
+    if(failed)alert("Some of the data could not be erased from this browser. Please erase the data of this site in the browser settings, especially on a shared computer.");
+    location.reload();
+  });
 }
 
 // boutons Yes/No (valeur stockée dans un input caché : draft, sync et export inchangés)

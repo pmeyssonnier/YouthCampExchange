@@ -64,7 +64,7 @@ Opened from the site with `?district=<code>` (a letter, or up to 4 letters/digit
 - `Commitment_to_Reciprocity_<year>_112X_….docx` — the reciprocity contract, read and validated in-form, generated with the candidate's name, date and signatures (an invisible slot is kept for the club chairman)
 - `Pass_photo_…`, `Payment_proof_…`, `Letter_to_Host_Family_…` and `ID_document_…` — the uploaded attachments (photo, payment proof, completed "Dear Host Family" letter, passport or ID card scan), renamed consistently; when the scan will follow, an `ID_document_TO_FOLLOW_….txt` note takes its place
 
-Entries are saved automatically in the browser (survive a refresh; erased after 30 days without change, or at once with "Clear form"). The ID scan is never kept in the browser. A button then opens the **application vault** (`yce_vault.html`), where the candidate uploads that ZIP: it goes from there to the parent (minors), the club president, the district coordinator and the national team — no file is sent by e-mail.
+Entries are saved automatically in the browser (survive a refresh; erased after 30 days without change, or at once with "Clear form"). The ID scan and the host-family letter are kept in the same browser for 30 days at most after they were added; if something cannot be saved, the page says so. A button then opens the **application vault** (`yce_vault.html`), where the candidate uploads that ZIP: it goes from there to the parent (minors), the club president, the district coordinator and the national team — no file is sent by e-mail.
 
 ### Signature workflow
 
@@ -237,4 +237,4 @@ with the full change history in git.
 
 ## Privacy
 
-Candidate data is only ever inside: the browser's local storage (on the device used — erased after 30 days without change, or at once with *Clear form*; the ID scan is never stored), the generated files, and the e-mails the candidate chooses to send. Nothing is uploaded to any server — the vault, once configured, is the only exception (EU hosting, redacted club copy, two-factor staff access, 2-year retention; see `docs/VAULT_SETUP.md`). The blank template embedded in the filler was sanitized (all personal data of the original example removed).
+Candidate data is only ever inside: the browser's local storage (on the device used — erased after 30 days without change, or at once with *Clear form*; the ID scan and the letter are kept there 30 days at most; expired data is erased the next time the form is opened), the generated files, and the e-mails the candidate chooses to send. Nothing is uploaded to any server — the vault, once configured, is the only exception (EU hosting, redacted club copy, two-factor staff access, 2-year retention; see `docs/VAULT_SETUP.md`). The blank template embedded in the filler was sanitized (all personal data of the original example removed).

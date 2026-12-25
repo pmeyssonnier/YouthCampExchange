@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lions YCE — Application Form Filler 2026 — MD 112 Belgium</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="css/tools.css?v=1.45.0.d6de2eaa">
+<link rel="stylesheet" href="css/tools.css?v=1.45.1.d6de2eaa">
 <style id="noframe">html{display:none!important}</style>
-<script src="js/noframe.js?v=1.45.0.85617a56"></script>
+<script src="js/noframe.js?v=1.45.1.85617a56"></script>
 <script>try{if(localStorage.getItem('yce-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <style>
 .sec-head{cursor:pointer;user-select:none;flex-wrap:nowrap;}
@@ -103,6 +103,7 @@ input.tel-bad{border-color:var(--red) !important;}
 .commit-btn:hover{border-color:var(--gold);color:var(--gold);}
 .commit-btn.agreed{background:rgba(6,214,160,0.12);border-color:var(--accent);color:var(--accent);}
 .sign-warn{margin-top:10px;padding:9px 12px;border:1.5px solid var(--orange);border-radius:8px;background:rgba(255,183,77,0.1);color:var(--text);font-size:12.5px;line-height:1.5;}
+#save-warn{flex:1 1 100%;margin-top:0;white-space:pre-line;}
 </style>
 </head>
 <body>
@@ -130,6 +131,7 @@ input.tel-bad{border-color:var(--red) !important;}
   <div id="form-root"></div>
 </main>
 <div class="footer-bar">
+  <div class="sign-warn" id="save-warn" role="alert" hidden></div>
   <button class="gen-btn" id="btn-gen" onclick="generate()">⬇ Generate the Excel file</button>
   <button class="tpl-btn" id="opt-btn" style="display:none" aria-expanded="false" aria-controls="tpl-btn ctry-btn" onclick="adminOptions()" title="Load another template, default country">⚙ Admin options</button>
   <label class="tpl-btn" id="tpl-btn" style="display:none" title="By default the official blank 2026 template is embedded in this page. Load another version of the form here if needed.">
@@ -147,23 +149,23 @@ input.tel-bad{border-color:var(--red) !important;}
 <datalist id="dl-camp2"></datalist>
 <datalist id="dl-camp3"></datalist>
 
-<script src="js/version.js?v=1.45.0.8e67d5bd"></script>
-<script src="js/toolnav.js?v=1.45.0.540a0f90"></script>
-<script src="js/theme.js?v=1.45.0.8bd1d199"></script>
-<script src="camps_data.js?v=1.45.0.8b0d599c"></script>
-<script src="districts_data.js?v=1.45.0.159fd41a"></script>
-<script src="js/assets.js?v=1.45.0.daa3b41a"></script>
-<script src="js/zip.js?v=1.45.0.912def0f"></script>
-<script src="js/xlsx.js?v=1.45.0.cc885944"></script>
-<script src="js/docx.js?v=1.45.0.40fed329"></script>
-<script src="js/signatures.js?v=1.45.0.fbf9439b"></script>
-<script src="js/upload-limits.js?v=1.45.0.e69ad089"></script>
-<script src="js/attachments.js?v=1.45.0.e17c97b6"></script>
-<script src="js/storage.js?v=1.45.0.95e764cc"></script>
-<script src="js/club-signing.js?v=1.45.0.e87b84b8"></script>
-<script src="js/sections.js?v=1.45.0.310b0859"></script>
-<script src="js/country.js?v=1.45.0.20371e3e"></script>
-<script src="js/render.js?v=1.45.0.ea9fc4b9"></script>
-<script src="js/form.js?v=1.45.0.0e574986"></script>
+<script src="js/version.js?v=1.45.1.b1ae4415"></script>
+<script src="js/toolnav.js?v=1.45.1.540a0f90"></script>
+<script src="js/theme.js?v=1.45.1.8bd1d199"></script>
+<script src="camps_data.js?v=1.45.1.8b0d599c"></script>
+<script src="districts_data.js?v=1.45.1.159fd41a"></script>
+<script src="js/assets.js?v=1.45.1.e07cbb70"></script>
+<script src="js/zip.js?v=1.45.1.912def0f"></script>
+<script src="js/xlsx.js?v=1.45.1.cc885944"></script>
+<script src="js/docx.js?v=1.45.1.40fed329"></script>
+<script src="js/signatures.js?v=1.45.1.fbf9439b"></script>
+<script src="js/upload-limits.js?v=1.45.1.e69ad089"></script>
+<script src="js/attachments.js?v=1.45.1.edfe58fc"></script>
+<script src="js/storage.js?v=1.45.1.c1818d4a"></script>
+<script src="js/club-signing.js?v=1.45.1.e87b84b8"></script>
+<script src="js/sections.js?v=1.45.1.310b0859"></script>
+<script src="js/country.js?v=1.45.1.20371e3e"></script>
+<script src="js/render.js?v=1.45.1.930cfcc0"></script>
+<script src="js/form.js?v=1.45.1.0e574986"></script>
 </body>
 </html>
