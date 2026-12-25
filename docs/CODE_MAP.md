@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `97b062c`, 2026-12-25 23:23 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `120dbbf`, 2026-12-25 23:32 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
