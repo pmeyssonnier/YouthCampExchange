@@ -263,6 +263,11 @@ function validDmy(s){
 }
 
 // -------------------- enregistrement vers le site --------------------
+// Date « liste mise à jour le… » affichée sur le site : const UPDATED de camps_data.js (ajoutée après YEAR si absente)
+function stampUpdated(src,day){
+  if(/const UPDATED = "[^"]*";/.test(src))return src.replace(/const UPDATED = "[^"]*";/,function(){return 'const UPDATED = "'+day+'";';});
+  return src.replace(/(const YEAR = "[^"]*";\n)/,function(m){return m+'const UPDATED = "'+day+'";\n';});
+}
 async function saveSite(){
   const btn=document.getElementById("save-site");btn.disabled=true;
   try{
@@ -272,7 +277,9 @@ async function saveSite(){
     let src=b64ToUtf8(cur.content);
     const span=rawSpan(src);
     if(!span)throw new Error("RAW block not found");
+    const before=src;
     src=src.slice(0,span[0])+JSON.stringify(clean)+src.slice(span[1]);
+    if(src!==before)src=stampUpdated(src,new Date().toISOString().slice(0,10)); // la date ne bouge que si la liste a changé
     const changes=[];
     if(src!==b64ToUtf8(cur.content))changes.push({path:"camps_data.js",b64:utf8ToB64(src),sha:cur.sha});
     const body=JSON.stringify({updated:new Date().toISOString().slice(0,10),count:ARCH.length,archive:ARCH},null,1)+"\n";

@@ -325,6 +325,21 @@ ok(r.mdy[0] === null && r.mdy[1] === '15-07-2027' && r.mdy[2] === null, 'directo
   ok(!/\b(janvier|février|mars|avril|juin|juillet|août|septembre|octobre|novembre|décembre)\b|\b(janv|févr|avr|juil|sept|oct|nov|déc|lun|mar|mer|jeu|ven|sam|dim)\./i.test(d.sheet.split('\n').filter(l => /20\d\d/.test(l) && l.length < 60).join(' ') + ' ' + d.month + ' ' + d.qzn + ' ' + d.week + ' ' + d.row), 'no French month or weekday left on the camp sheet, the table and the period filter');
   ok(/^Wk /.test(d.week.split(' ')[0] + ' ') && d.tab === 'Half-month', 'period filter labels in English: ' + d.tab + ' / ' + d.week.slice(0, 30));
 }
+
+// bandeau d'annonce 2027 + date de mise à jour de la liste des camps
+{
+  await pg.goto(B + 'index.html'); await pg.waitForTimeout(500);
+  const ban = await pg.evaluate(() => document.getElementById('announce').innerText);
+  ok(/Registrations for 2027 are open\. Follow us on Facebook for updates\./.test(ban) && !/2026 are closed|info session/.test(ban), 'announcement banner for 2027: ' + ban);
+  const upd = await pg.evaluate(() => ({ txt: document.getElementById('list-updated').textContent, shown: document.getElementById('list-updated').offsetHeight > 0, c: UPDATED }));
+  ok(/^\d{4}-\d{2}-\d{2}$/.test(upd.c) && upd.shown && /^Camp list updated on \d{1,2} [A-Z][a-z]+ \d{4}$/.test(upd.txt), 'camp list update date shown: ' + upd.txt);
+  await pg.goto(B + 'yce_admin.html#camps'); await pg.waitForTimeout(500);
+  const st = await pg.evaluate(() => ({
+    a: stampUpdated('const YEAR = "2027";\nconst UPDATED = "2026-01-01";\nconst RAW = [];', '2026-12-31'),
+    b: stampUpdated('const YEAR = "2027";\nconst RAW = [];', '2026-12-31') }));
+  ok(/const UPDATED = "2026-12-31";/.test(st.a) && !/2026-01-01/.test(st.a), 'save replaces the update date');
+  ok(/const YEAR = "2027";\nconst UPDATED = "2026-12-31";\nconst RAW/.test(st.b), 'save adds the update date when the file has none');
+}
 ok(!errs.length, 'no page errors: ' + errs.join(' | '));
 console.log(`\n${pass} passed, ${fail} failed`);
 await br.close(); srv.close(); process.exit(fail ? 1 : 0);
