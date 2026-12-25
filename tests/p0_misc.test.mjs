@@ -361,6 +361,14 @@ ok(r.mdy[0] === null && r.mdy[1] === '15-07-2027' && r.mdy[2] === null, 'directo
   ok(ad.shown0 === 'No' && ad.onFlag === true && ad.badge && ad.btn, 'admin list: Mark full sets the flag, shows FULL and offers Reopen');
   ok(ad.shown1 === 'Yes' && ad.off === undefined && ad.on === true && ad.gone === undefined, 'edit card switch and list toggle agree (Yes sets full: true, No removes it)');
 }
+
+// témoignages : les messages de Finlande sont en ligne, sans adresse ni e-mail de la personne qui les a reçus
+{
+  await pg.goto(B + 'index.html'); await pg.waitForTimeout(500);
+  const ts = await pg.evaluate(() => ({ n: document.querySelectorAll('#testimonials .testi').length, txt: document.getElementById('testimonials').innerText, html: document.getElementById('testimonials').innerHTML }));
+  ok(ts.n >= 10 && /Chloé/.test(ts.txt) && /Oulu/.test(ts.txt) && /Kuopio/.test(ts.txt) && /Helsinki/.test(ts.txt), 'testimonials: the four Finland messages are listed (' + ts.n + ' cards)');
+  ok(!/Loix|Cornuchamp|Braives|hotmail|csa-enghien|Duyckaerts|Appert|Jacquerye|Leterme/i.test(ts.html), 'testimonials: only first names, no address, e-mail or surname');
+}
 ok(!errs.length, 'no page errors: ' + errs.join(' | '));
 console.log(`\n${pass} passed, ${fail} failed`);
 await br.close(); srv.close(); process.exit(fail ? 1 : 0);

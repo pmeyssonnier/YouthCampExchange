@@ -467,3 +467,5 @@ html[data-theme="light"] #tab-map,html[data-theme="light"] .tt{
 .list-updated:empty{display:none;}
 .cc-full,.full-tag{background:rgba(239,83,80,0.12);color:var(--red);border:1px solid rgba(239,83,80,0.4);font-weight:600;}
 .full-tag{font-size:11px;}
+
+.testi-note{font-size:12px;color:var(--muted2);margin-top:18px;}
