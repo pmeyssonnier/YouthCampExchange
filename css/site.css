@@ -469,3 +469,6 @@ html[data-theme="light"] #tab-map,html[data-theme="light"] .tt{
 .full-tag{font-size:11px;}
 
 .testi-note{font-size:12px;color:var(--muted2);margin-top:18px;}
+
+/* téléphone : la liste des pays à gauche de la carte est masquée (les bulles et la liste des camps suffisent) */
+@media(max-width:900px){.map-info,.map-info.vis{display:none!important;}}

@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `7603b28`, 2026-12-25 17:00 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `00cfc65`, 2026-12-25 17:41 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -19,10 +19,10 @@
 | File | Role |
 |---|---|
 | index.html (381 ln, 26.9 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
-| css/site.css (472 ln, 37.9 KB) | site + explorer + map + modal styles, light/dark, responsive |
+| css/site.css (475 ln, 38.1 KB) | site + explorer + map + modal styles, light/dark, responsive |
 | js/site-data.js (103 ln, 7.5 KB) | date helpers, CAMPS enrichment, season stats, HTML escaping (esc / jsArg / safeUrl / cleanHtml) |
 | js/site-explorer.js (316 ln, 19.3 KB) | directory: getFiltered/getSorted/renderTable + all filters, tabs |
-| js/site-map.js (199 ln, 19.2 KB) | world map (D3): initMap/renderWorldBubbles/zoomContinent/zoomCountry/showCountryCamps |
+| js/site-map.js (238 ln, 21.9 KB) | world map (D3): initMap/renderWorldBubbles/zoomContinent/zoomCountry/showCountryCamps |
 | js/site-modal.js (112 ln, 7.7 KB) | camp detail modal: showCampDetail/buildTimeline |
 | js/site-ui.js (149 ln, 8.9 KB) | theme toggle, mobile nav, scroll-reveal, Belgium teaser — runs init |
 
@@ -166,7 +166,7 @@
 | `js/clean-html.js` | 32 | 1.7 KB | cleanHtml: the few formatting tags allowed in customisable texts — shared |
 | `js/site-data.js` | 103 | 7.5 KB | date helpers, CAMPS enrichment, season stats, HTML escaping |
 | `js/site-explorer.js` | 316 | 19.3 KB | camp directory: filters with live counts, sorting, table, phone cards |
-| `js/site-map.js` | 199 | 19.2 KB | world map (D3): continents, countries, one dot per camp |
+| `js/site-map.js` | 238 | 21.9 KB | world map (D3): continents, countries, one dot per camp |
 | `js/site-modal.js` | 112 | 7.7 KB | camp sheet (modal) with its timeline |
 | `js/site-ui.js` | 149 | 8.9 KB | team, payment and district cards, theme, mobile menu — runs init |
 
@@ -176,7 +176,7 @@
 
 **`js/site-explorer.js`** — `campMatches` (does a camp pass the filters (some may be skipped for counts)), `facetCounts` (count per chip value), `renderSeasonPills`, `initSeasonPills`, `renderInclusivePill`, `renderWinterPill`, `toggleWinter`, `toggleInclusive`, `refreshFacets` (recount every filter chip), `toggleSeason`, `renderStateList`, `toggleState`, `getFiltered` (camps passing all filters), `getSorted` (sort for table and cards), `sortBy`, `renderTable` (table + phone cards + map refresh), `renderMobileSort`, `mobileSort`, `mobileSortDir`, `renderMobileCards` (phone cards), `renderFilterChips` (active filter chips), `openFilters`, `closeFilters`, `renderContinentPills`, `initContinentPills`, `toggleContinent`, `renderCountryList`, `toggleCountry`, `toggleAcc`, `setPeriodType`, `populatePeriodSelect` (month / half-month / week choices), `applyFilters` (read age / period, then redraw), `resetFilters` (clear every filter), `switchTab`, `focusBelgium`
 
-**`js/site-map.js`** — `mapCamps`, `mapFiltersChanged`, `initMap`, `renderWorldBubbles`, `zoomContinent`, `renderContInfo`, `refreshContinent`, `renderCountryBubbles`, `zoomCountry`, `showCountryCamps`, `renderCampDots`, `clearCampDots`, `closeCountryPanel`, `goBack`, `zoomContFromCrumb`, `zoomWorld`, `renderLegend`
+**`js/site-map.js`** — `mapCamps`, `mapFiltersChanged`, `initMap`, `renderWorldBubbles`, `zoomContinent`, `renderContInfo`, `refreshContinent`, `renderCountryBubbles`, `zoomCountry`, `showCountryCamps`, `clusterCamps`, `renderCampDots`, `clearCampDots`, `closeCountryPanel`, `goBack`, `zoomContFromCrumb`, `zoomWorld`, `renderLegend`
 
 **`js/site-modal.js`** — `showCampDetail` (open the camp sheet), `closeModal`
 
@@ -189,7 +189,7 @@
 | `camps_data.js` | 78.2 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
 | `districts_data.js` | 8.2 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 55.2 KB | what changed in each version |
+| `CHANGELOG.md` | 55.8 KB | what changed in each version |
 | `yce_form_filler.html` | 13.8 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.0 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |
