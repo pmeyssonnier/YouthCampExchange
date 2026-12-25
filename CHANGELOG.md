@@ -5,6 +5,10 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.45.10 — 2026-12-25
+
+- **Bursa: Instagram link corrected.** The account is `lionsyecampbursa`; the name taken from the camp list had one "c" too many.
+
 ## 1.45.9 — 2026-12-25
 
 - **Form: browser that has no file storage, or refuses it.** The candidate is told at opening that the ID scan and the letter could not be read back; before, nothing was said. When the browser refused the access, the form also started only partly and *Clear form* did not restart it: both work now, and *Clear form* says when a scan or letter may remain.
