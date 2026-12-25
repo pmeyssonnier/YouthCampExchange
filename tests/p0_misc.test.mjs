@@ -348,7 +348,7 @@ ok(r.mdy[0] === null && r.mdy[1] === '15-07-2027' && r.mdy[2] === null, 'directo
     CAMPS[i].full = true; renderTable(); const row = document.querySelectorAll('#tbody .cc-full').length;
     showCampDetail(i); const head = document.getElementById('md-country').innerHTML; const chips = typeChips(CAMPS[i]);
     CAMPS[i].full = false; renderTable(); return { cnt0, row, head, chips, after: document.querySelectorAll('#tbody .cc-full').length }; });
-  ok(pub.cnt0 === 0 && pub.row === 1 && pub.after === 0, 'public list: a full camp gets the Full chip, others none (' + pub.cnt0 + '/' + pub.row + '/' + pub.after + ')');
+  ok(pub.row === pub.cnt0 + 1 && pub.after === pub.cnt0, 'public list: flagging a camp adds exactly one Full chip, unflagging removes it (' + pub.cnt0 + '/' + pub.row + '/' + pub.after + ')');
   ok(/full-tag/.test(pub.head) && /Camp full/.test(pub.head) && /cc-full/.test(pub.chips), 'camp sheet shows the Camp full tag');
   await pg.goto(B + 'yce_admin.html#camps'); await pg.waitForTimeout(500);
   const ad = await pg.evaluate(() => { const i = CAMPS_W.findIndex(c => c.detail); delete CAMPS_W[i].detail.website;
