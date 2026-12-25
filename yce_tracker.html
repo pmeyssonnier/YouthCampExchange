@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lions YCE — Applications Tracker 2026 — MD 112 Belgium</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="css/tools.css?v=1.45.1.d6de2eaa">
+<link rel="stylesheet" href="css/tools.css?v=1.45.2.d6de2eaa">
 <style id="noframe">html{display:none!important}</style>
-<script src="js/noframe.js?v=1.45.1.85617a56"></script>
+<script src="js/noframe.js?v=1.45.2.85617a56"></script>
 <script>try{if(localStorage.getItem('yce-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <style>
 body{font-size:13px;}
@@ -61,6 +61,7 @@ tr:hover td{background:var(--hover);}
 .empty{padding:40px;text-align:center;color:var(--muted);}
 #log{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.7;max-height:120px;overflow-y:auto;}
 #log .ok{color:var(--accent);}#log .warn{color:var(--orange);}#log .err{color:var(--red);}
+#save-warn{position:sticky;top:8px;z-index:20;margin-bottom:14px;padding:10px 13px;border:1.5px solid var(--orange);border-radius:8px;background:var(--surface);color:var(--text);font-size:12.5px;line-height:1.5;}
 .hint-miss{cursor:help;border-bottom:1px dotted var(--muted);}
 </style>
 </head>
@@ -79,6 +80,7 @@ tr:hover td{background:var(--hover);}
   <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Switch light / dark theme" aria-label="Switch light / dark theme">☀️</button>
 </header>
 <main>
+  <div id="save-warn" role="alert" hidden></div>
   <div class="dropzone" id="dropzone" onclick="document.getElementById('files').click()">
     <b>📥 Drop the files received from candidates here</b> (or click to browse)<br>
     <span style="font-size:11px">Drop a whole <b>.zip</b> (e.g. “download all attachments” from your mailbox) or individual files · application forms (.xlsx) create or update a row · Commitment (.docx), pass photos, payment proofs, passport/ID scans and host-family letters are matched to the candidate · several candidates at once is fine</span>
@@ -118,15 +120,15 @@ tr:hover td{background:var(--hover);}
   </div>
   <div id="log"></div>
 </main>
-<script src="js/version.js?v=1.45.1.b1ae4415"></script>
-<script src="js/toolnav.js?v=1.45.1.540a0f90"></script>
-<script src="js/theme.js?v=1.45.1.8bd1d199"></script>
-<script src="camps_data.js?v=1.45.1.8b0d599c"></script>
-<script src="districts_data.js?v=1.45.1.159fd41a"></script>
-<script src="js/tracker-storage.js?v=1.45.1.4fa1968d"></script>
-<script src="js/zip.js?v=1.45.1.912def0f"></script>
-<script src="js/tracker-parser.js?v=1.45.1.cb6f21f5"></script>
-<script src="js/tracker-export.js?v=1.45.1.29db6a6e"></script>
-<script src="js/tracker-ui.js?v=1.45.1.cd44836b"></script>
+<script src="js/version.js?v=1.45.2.253e2b3a"></script>
+<script src="js/toolnav.js?v=1.45.2.540a0f90"></script>
+<script src="js/theme.js?v=1.45.2.8bd1d199"></script>
+<script src="camps_data.js?v=1.45.2.8b0d599c"></script>
+<script src="districts_data.js?v=1.45.2.159fd41a"></script>
+<script src="js/tracker-storage.js?v=1.45.2.e820e119"></script>
+<script src="js/zip.js?v=1.45.2.912def0f"></script>
+<script src="js/tracker-parser.js?v=1.45.2.cb6f21f5"></script>
+<script src="js/tracker-export.js?v=1.45.2.29db6a6e"></script>
+<script src="js/tracker-ui.js?v=1.45.2.cd44836b"></script>
 </body>
 </html>
