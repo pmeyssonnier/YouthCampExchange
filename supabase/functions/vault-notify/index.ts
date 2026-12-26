@@ -14,7 +14,7 @@
 // ce que doit faire la personne prévenue, selon l'étape atteinte par le dossier
 export const STEPS = {
   parent_review: { who: "parent", subject: "approval needed", what: "it is waiting for your approval as parent / guardian" },
-  submitted: { who: "president", subject: "club signature needed", what: "it is waiting for your signature as club president — download the club copy, check it and sign" },
+  submitted: { who: "president", subject: "club signature needed", what: "it is waiting for your signature as president of the sponsoring club — read the commitment and sign on screen, on a phone or a computer; no password is needed" },
   club_signed: { who: "district", subject: "district countersignature needed", what: "it is waiting for your countersignature as district YCE coordinator" },
   district_validated: { who: "national", subject: "national validation needed", what: "it is waiting for the validation of the national YCE team" },
   draft: { who: "candidate", subject: "file sent back to you", what: "it has been sent back to you: read the comment in the vault, correct the file and send it again" },

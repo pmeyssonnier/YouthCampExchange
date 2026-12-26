@@ -116,7 +116,7 @@ end $$;
 select pg_temp.yce_dossier('A', 'check-cand-a@yce.invalid', 'A', 'check-pres-a@yce.invalid');
 select pg_temp.yce_dossier('C', 'check-cand-c@yce.invalid', 'C', 'check-pres-c@yce.invalid');
 select pg_temp.yce_as('check-pres-c@yce.invalid');
-select dossier_transition((select id from yce_ids where k = 'C'), 'club_signed', null, repeat('c', 64));
+select dossier_transition((select id from yce_ids where k = 'C'), 'club_signed', null, repeat('c', 64), 'data:image/png;base64,iVBORw0KGgo' || repeat('A', 200));
 
 -- le candidat C envoie après coup le scan de son passeport (dossier <id>/id/)
 select pg_temp.yce_as('check-cand-c@yce.invalid');
@@ -131,14 +131,24 @@ select pg_temp.yce_as('check-coord-c@yce.invalid', 'aal2');
 select pg_temp.yce_ok('control: coordinator C with MFA sees the full file', pg_temp.yce_count('select id from dossier_files where dossier_id = (select id from yce_ids where k = ''C'')') = 3);
 select pg_temp.yce_ok('control: coordinator C with MFA can open the passport scan', pg_temp.yce_count('select id from storage.objects where name like (select id from yce_ids where k = ''C'') || ''/id/%''') = 1);
 select pg_temp.yce_as('check-pres-c@yce.invalid');
-select pg_temp.yce_ok('control: president C sees the club copy only', pg_temp.yce_count('select id from dossier_files where dossier_id = (select id from yce_ids where k = ''C'')') = 1);
--- pièce d'identité et dossier complet : jamais pour le président, ni par la table ni par le stockage
-select pg_temp.yce_ok('president C cannot open the passport scan or the full file (storage)',
-  pg_temp.yce_count('select id from storage.objects where name like (select id from yce_ids where k = ''C'') || ''/%'' and name not like ''%/club/%''') = 0
+select pg_temp.yce_ok('control: president C gets their signing request, and only theirs',
+  pg_temp.yce_count('select id from club_requests()') = 1 and pg_temp.yce_count('select id from club_requests() where id = (select id from yce_ids where k = ''C'')') = 1);
+-- rien d'autre que la fiche de signature : ni le dossier, ni les adresses, ni les fichiers, ni les échanges
+select pg_temp.yce_ok('president C reads no vault table (file, addresses, signatures, comments, history)',
+  pg_temp.yce_count('select id from dossiers') = 0 and pg_temp.yce_count('select id from dossier_files') = 0 and pg_temp.yce_count('select id from signatures') = 0
+  and pg_temp.yce_count('select id from comments') = 0 and pg_temp.yce_count('select id from events') = 0 and pg_temp.yce_count('select signature_id from club_inks') = 0);
+select pg_temp.yce_ok('president C cannot open the passport scan or the full file (storage), only the signing sheet',
+  pg_temp.yce_count('select id from storage.objects where name not like (select id from yce_ids where k = ''C'') || ''/club/%''') = 0
   and pg_temp.yce_count('select id from storage.objects where name like (select id from yce_ids where k = ''C'') || ''/club/%''') = 1);
 select pg_temp.yce_ok('president C cannot add or replace a file',
   pg_temp.yce_blocked(format('insert into storage.objects (bucket_id, name) values (''dossiers'', %L)', (select id from yce_ids where k = 'C') || '/id/x.pdf'))
   and pg_temp.yce_blocked(format('insert into storage.objects (bucket_id, name) values (''dossiers'', %L)', (select id from yce_ids where k = 'C') || '/club/x.zip')));
+
+-- l'image de la signature du président : district et national seulement
+select pg_temp.yce_as('check-coord-c@yce.invalid', 'aal2');
+select pg_temp.yce_ok('control: coordinator C with MFA can read the drawn club signature', pg_temp.yce_count('select signature_id from club_inks where dossier_id = (select id from yce_ids where k = ''C'')') = 1);
+select pg_temp.yce_as('check-cand-c@yce.invalid');
+select pg_temp.yce_ok('candidate C cannot read the drawn signature of the club president', pg_temp.yce_count('select signature_id from club_inks') = 0);
 
 -- ---------- tous les autres : lecture et écriture du dossier C ----------
 reset role;
@@ -155,6 +165,8 @@ begin
   if pg_temp.yce_count(format('select id from dossier_files where dossier_id = %L', dc)) > 0 then leaks := leaks || ' file-records'; end if;
   if pg_temp.yce_count(format('select id from storage.objects where name like %L', dc || '/%')) > 0 then leaks := leaks || ' stored-files'; end if;
   if pg_temp.yce_count(format('select id from signatures where dossier_id = %L', dc)) > 0 then leaks := leaks || ' signatures'; end if;
+  if pg_temp.yce_count(format('select signature_id from club_inks where dossier_id = %L', dc)) > 0 then leaks := leaks || ' drawn-signature'; end if;
+  if pg_temp.yce_count(format('select id from club_requests() where id = %L', dc)) > 0 then leaks := leaks || ' club_requests()'; end if;
   if pg_temp.yce_count(format('select id from comments where dossier_id = %L', dc)) > 0 then leaks := leaks || ' comments'; end if;
   if pg_temp.yce_count(format('select id from events where dossier_id = %L', dc)) > 0 then leaks := leaks || ' history'; end if;
   if pg_temp.yce_fn_leaks(format('select (latest_file(%L, ''zip'')).path', dc)) then leaks := leaks || ' latest_file()'; end if;
@@ -173,6 +185,7 @@ begin
   if not pg_temp.yce_blocked(format('delete from storage.objects where name like %L', dc || '/%')) then breaches := breaches || ' delete-stored'; end if;
   if not pg_temp.yce_blocked(format('delete from dossiers where id = %L', dc)) then breaches := breaches || ' delete-dossier'; end if;
   if not pg_temp.yce_blocked(format('insert into signatures (dossier_id, step, signer_email, signer_role, doc_sha256) values (%L, ''district_validated'', ''x'', ''district'', %L)', dc, repeat('c', 64))) then breaches := breaches || ' forged-signature'; end if;
+  if not pg_temp.yce_blocked(format('update club_inks set png = png where dossier_id = %L', dc)) then breaches := breaches || ' changed-drawing'; end if;
   perform set_config('role', 'postgres', true);
   select district, status into st from dossiers where id = dc;
   select count(*) into nf from dossier_files where dossier_id = dc;
@@ -213,14 +226,14 @@ select pg_temp.yce_ok('adding and removing a staff member are both recorded with
   (select count(*) from staff_log where email = 'check-new@yce.invalid' and actor_email = 'check-admin@yce.invalid' and action in ('add', 'remove')) = 2);
 select pg_temp.yce_ok('signed-in accounts cannot empty a vault table (TRUNCATE)',
   not exists (select 1 from information_schema.role_table_grants where grantee in ('anon', 'authenticated') and table_schema = 'public'
-    and privilege_type = 'TRUNCATE' and table_name in ('staff', 'staff_log', 'dossiers', 'dossier_files', 'signatures', 'comments', 'events', 'purge_log')));
+    and privilege_type = 'TRUNCATE' and table_name in ('staff', 'staff_log', 'dossiers', 'dossier_files', 'signatures', 'club_inks', 'comments', 'events', 'purge_log')));
 select pg_temp.yce_ok('storage bucket "dossiers" is private', (select not public from storage.buckets where id = 'dossiers'));
 select pg_temp.yce_ok('row level security enabled on every vault table',
   (select bool_and(c.relrowsecurity) from pg_class c join pg_namespace s on s.oid = c.relnamespace
-    where s.nspname = 'public' and c.relname in ('staff', 'staff_log', 'dossiers', 'dossier_files', 'signatures', 'comments', 'events', 'purge_log')));
+    where s.nspname = 'public' and c.relname in ('staff', 'staff_log', 'dossiers', 'dossier_files', 'signatures', 'club_inks', 'comments', 'events', 'purge_log')));
 select pg_temp.yce_ok('anonymous visitors have no right on the vault tables',
   not exists (select 1 from information_schema.role_table_grants where grantee = 'anon' and table_schema = 'public'
-    and table_name in ('staff', 'staff_log', 'dossiers', 'dossier_files', 'signatures', 'comments', 'events', 'purge_log')));
+    and table_name in ('staff', 'staff_log', 'dossiers', 'dossier_files', 'signatures', 'club_inks', 'comments', 'events', 'purge_log')));
 
 select n, ok, check_name from yce_results order by ok, n;
 rollback;

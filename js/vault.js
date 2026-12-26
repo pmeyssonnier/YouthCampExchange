@@ -3,8 +3,9 @@
 // Fichiers compagnons (chargés ensuite, même portée globale : API, ME, ROLES, DOSSIERS, CUR, CUR_FILES) :
 //   js/vault-dashboard.js — tableau de bord : liste des dossiers, « à qui le tour », création
 //   js/vault-dossier.js   — fiche d'un dossier : affichage, dépôt, signatures, commentaires, club déclaré dans le formulaire
+//   js/vault-president.js — président de club : lecture de la fiche et signature à l'écran
 //   js/vault-staff.js     — intervenants (coordinateurs, équipe nationale) et purge de conservation
-const CONSENT_VERSION = "2026-10-v2"; // à augmenter quand le texte de l'avis change
+const CONSENT_VERSION = "2026-12-v3"; // à augmenter quand le texte de l'avis change
 const STATUS = {
   draft:              { label: "Draft",                            cls: "st-draft" },
   parent_review:      { label: "Awaiting parent / guardian",       cls: "st-wait" },
@@ -26,7 +27,7 @@ const CHECKLIST = [
   { label: "Letter to the host family",        re: /^Letter_to_Host_Family/i }
 ];
 
-let API = null, ME = "", ROLES = [], DOSSIERS = [], CUR = null, CUR_FILES = [], MFA_FACTOR = null;
+let API = null, ME = "", ROLES = [], DOSSIERS = [], CUR = null, CUR_FILES = [], CUR_INK = null, MFA_FACTOR = null;
 
 // ---------- utilitaires ----------
 function $(id){ return document.getElementById(id); }
@@ -157,11 +158,15 @@ async function continueSession(){
   show("work", true);
   show("admin", isStaff("admin"));
   show("purge", isStaff("national"));
+  await loadRequests();
   await loadDashboard();
   if(isStaff("admin")) loadStaff();
   if(isStaff("national")) loadPurge();
   const deep = new URLSearchParams(location.search).get("d");
-  if(deep) openDossier(deep);
+  const waiting = REQUESTS.filter(function(r){ return r.waiting; });
+  if(deep && (hasRequest(deep) && !DOSSIERS.some(function(d){ return d.id === deep; }))) openRequest(deep);
+  else if(deep) openDossier(deep);
+  else if(waiting.length === 1 && !ROLES.length && !DOSSIERS.length) openRequest(waiting[0].id);
 }
 
 async function signOut(){ await API.signOut(); location.href = location.pathname; }

@@ -12,8 +12,8 @@ FILLER = ["js/assets.js", "js/zip.js", "js/xlsx.js", "js/docx.js", "js/signature
           "js/render.js", "js/form.js"]
 TRACKER = ["js/zip.js", "js/tracker-storage.js", "js/tracker-parser.js",
            "js/tracker-export.js", "js/tracker-ui.js"]
-VAULT = ["js/zip.js", "js/xlsx.js", "js/club-copy.js", "js/vault-api.js", "js/vault.js",
-         "js/vault-dashboard.js", "js/vault-dossier.js", "js/vault-staff.js"]
+VAULT = ["js/zip.js", "js/xlsx.js", "js/docx.js", "js/signatures.js", "js/club-signing.js", "js/club-sheet.js",
+         "js/vault-api.js", "js/vault.js", "js/vault-dashboard.js", "js/vault-dossier.js", "js/vault-president.js", "js/vault-staff.js"]
 # administration (yce_admin.html) and public site (index.html), in load order
 ADMIN = ["js/zip.js", "js/xlsx.js", "js/admin-core.js", "js/clean-html.js", "js/upload-limits.js",
          "js/admin-people.js", "js/admin-testimonials.js", "js/admin-gallery.js", "js/admin.js",
@@ -25,7 +25,8 @@ ROLES = {
     "js/zip.js": "bounded ZIP reading (limits against booby-trapped archives) — shared",
     "js/xlsx.js": "ZIP writing + workbook cell read/write",
     "js/vault-api.js": "vault: the only layer talking to Supabase",
-    "js/club-copy.js": "vault: reduced copy for the club president (AF without ID, religion, health + Commitment)",
+    "js/club-sheet.js": "vault: signing sheet for the club president, and club signature placed on the form and the Commitment",
+    "js/vault-president.js": "vault UI: club president — requests, reading the sheet, signing on screen, sending back",
     "js/vault.js": "vault UI core: constants, helpers, start-up, sign-in link, two-step verification",
     "js/vault-dashboard.js": "vault UI: dashboard — list of files, whose turn, new file",
     "js/vault-dossier.js": "vault UI: one file — display, upload, sign-off, notify, comments, club declared in the form",
@@ -107,7 +108,7 @@ FILE_FN_ROLES = {
     "js/vault-dashboard.js": {"myTurn": "is this file waiting for me", "waitingFor": "who must act next", "renderNext": "next-step line of a file",
         "loadDashboard": "read my files", "renderList": "files table", "createDossier": "new file (consent recorded)", "renderWelcome": "welcome text by role"},
     "js/vault-dossier.js": {"openDossier": "load one file", "renderDossier": "file page: checklist, signatures, history, comments", "renderActions": "buttons allowed at this step",
-        "uploadZip": "store the application ZIP (and the club copy)", "uploadIdLater": "passport scan sent later", "downloadFile": "signed download link",
+        "uploadZip": "store the application ZIP (and the signing sheet)", "uploadIdLater": "passport scan sent later", "downloadFile": "signed download link",
         "act": "sign / validate / refuse: move to the next step", "offerNotify": "prepare the e-mail to the next person", "withdraw": "delete my file",
         "addComment": "comment on the file", "readAfClub": "club cells of the application form", "showAfClub": "compare the declared club with the file",
         "saveEdit": "save the file's identity fields", "canUpload": "may this account upload", "signedDoc": "document the signature refers to"},
@@ -119,7 +120,7 @@ FILE_FN_ROLES = {
 FN_ROLES = {
     "unzip": "parse a zip into [{name,data}] within ZIP_LIMITS", "zipDirectory": "validated central directory, no decompression",
     "zipNames": "file names of an archive without decompressing", "ZIP_LIMITS": "entries / size / ratio caps",
-    "csvSafe": "neutralise spreadsheet formulas in CSV cells", "buildClubCopy": "full dossier ZIP → club copy ZIP", "redactApplicationForm": "empties ID / religion / health cells", "dropUnusedShared": "removes orphan Excel shared strings", "commitFiles": "atomic multi-file commit (Git Data API)",
+    "csvSafe": "neutralise spreadsheet formulas in CSV cells", "buildClubSheet": "full dossier ZIP → signing sheet (JSON)", "insertClubSignature": "places the club signature in the form and the Commitment", "commitFiles": "atomic multi-file commit (Git Data API)",
     "validDmy": "real calendar date check", "DRAFT_MAX_DAYS": "local draft expiry", "buildZip": "rebuild a zip Blob",
     "crc32": "CRC-32 for zip writing", "inflateRaw": "native inflate", "deflateRaw": "native deflate",
     "getCellValue": "read one cell", "getCell": "read one cell", "setCell": "write/clear one cell keeping style",
@@ -255,7 +256,7 @@ data_files = [{"file": f, "bytes": os.path.getsize(f), "role": r} for f, r in [
     ("yce_vault.html", "application vault HTML shell (Supabase)"),
     ("supabase/vault_schema.sql", "vault database: tables, row-level security, workflow, retention"),
     ("supabase/security_check.sql", "vault security self-check to run on the real project (every line must be true)"),
-    ("supabase/vault_hardening_2026_11.sql", "one-off upgrade of a vault installed before version 1.39.0"),
+    ("supabase/vault_reset.sql", "removes an old, never used installation before running the schema again (refuses if a file exists)"),
     ("docs/VAULT_SETUP.md", "vault setup guide (Supabase project, SMTP, GDPR)"),
     ("tools/build_assets.py", "regenerates js/assets.js"),
     ("tools/clean_documents.py", "removes names, employer, paths and e-mail links from the metadata of documents/"),

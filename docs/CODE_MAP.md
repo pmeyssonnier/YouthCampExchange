@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `bb08206`, 2026-12-26 22:01 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `d032a24`, 2026-12-26 22:10 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -18,7 +18,7 @@
 
 | File | Role |
 |---|---|
-| index.html (382 ln, 27.8 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
+| index.html (382 ln, 27.9 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
 | css/site.css (475 ln, 38.1 KB) | site + explorer + map + modal styles, light/dark, responsive |
 | js/site-data.js (103 ln, 7.5 KB) | date helpers, CAMPS enrichment, season stats, HTML escaping (esc / jsArg / safeUrl / cleanHtml) |
 | js/site-explorer.js (319 ln, 19.5 KB) | directory: getFiltered/getSorted/renderTable + all filters, tabs |
@@ -89,18 +89,28 @@
 |---|---:|---:|---|
 | `js/zip.js` | 126 | 7.5 KB | bounded ZIP reading (limits against booby-trapped archives) — shared |
 | `js/xlsx.js` | 260 | 13.1 KB | ZIP writing + workbook cell read/write |
-| `js/club-copy.js` | 49 | 2.8 KB | vault: reduced copy for the club president (AF without ID, religion, health + Commitment) |
-| `js/vault-api.js` | 93 | 5.7 KB | vault: the only layer talking to Supabase |
-| `js/vault.js` | 170 | 10.0 KB | vault UI core: constants, helpers, start-up, sign-in link, two-step verification |
-| `js/vault-dashboard.js` | 93 | 5.8 KB | vault UI: dashboard — list of files, whose turn, new file |
-| `js/vault-dossier.js` | 300 | 19.6 KB | vault UI: one file — display, upload, sign-off, notify, comments, club declared in the form |
+| `js/docx.js` | 174 | 9.6 KB | Commitment: text, validation, signed Word generation |
+| `js/signatures.js` | 143 | 7.7 KB | signature pads + pasting signatures into the workbook |
+| `js/club-signing.js` | 86 | 4.8 KB | ?sign=club remote counter-signing |
+| `js/club-sheet.js` | 74 | 5.3 KB | vault: signing sheet for the club president, and club signature placed on the form and the Commitment |
+| `js/vault-api.js` | 101 | 6.3 KB | vault: the only layer talking to Supabase |
+| `js/vault.js` | 175 | 10.4 KB | vault UI core: constants, helpers, start-up, sign-in link, two-step verification |
+| `js/vault-dashboard.js` | 94 | 5.8 KB | vault UI: dashboard — list of files, whose turn, new file |
+| `js/vault-dossier.js` | 321 | 21.7 KB | vault UI: one file — display, upload, sign-off, notify, comments, club declared in the form |
+| `js/vault-president.js` | 92 | 6.2 KB | vault UI: club president — requests, reading the sheet, signing on screen, sending back |
 | `js/vault-staff.js` | 55 | 3.3 KB | vault UI: staff (coordinators, national team) and retention purge |
 
 **`js/zip.js`** — `zipBudget`, `zipCheckSize`, `zipDirectory` (validated central directory, no decompression), `zipNames` (file names of an archive without decompressing), `inflateRaw` (native inflate), `unzip` (parse a zip into [{name,data}] within ZIP_LIMITS)
 
 **`js/xlsx.js`** — `crc32` (CRC-32 for zip writing), `deflateRaw` (native deflate), `buildZip` (rebuild a zip Blob), `decodeEnt` (XML entities), `textOf` (concat <t> runs), `parseShared` (sharedStrings table), `getCellValue` (read one cell), `syncFromTemplate` (prefill inputs + X-groups from a workbook), `b64ToBuf` (base64 → ArrayBuffer), `loadTemplate` ('Other template' input), `setStatus` (status bar helper), `escXml` (escape XML), `fmtDate` (ISO → dd-mm-yyyy), `dmyToSerial`, `serialToDmy`, `addDateStyle`, `setCellDate`, `yearizeTemplate`, `setCell` (write/clear one cell keeping style), `collectValues` (gather all field values (+phone check))
 
-**`js/club-copy.js`** — `zipBase`, `u8buf`, `dropUnusedShared` (removes orphan Excel shared strings), `redactApplicationForm` (empties ID / religion / health cells), `buildClubCopy` (full dossier ZIP → club copy ZIP)
+**`js/docx.js`** — `commitShow` (sync validate button + card UI), `commitCardClick` (card: scroll or download), `commitToggle` (validate/cancel (needs applicant+parent sigs)), `commitTextShow` (refresh commitment text), `commitTextUpload` (admin: text from a Word doc), `commitTextReset` (restore official text), `docxReplaceRun` (swap a marker run), `docxSigRun` (inline image run XML), `buildCommitmentDoc` (fill + sign the Commitment)
+
+**`js/signatures.js`** — `sigInit` (canvas pads + auto date), `sigClear` (clear a pad), `sigUpload` (signature from an image), `sigsFromWorkbook`, `dataUrlToBytes` (dataURL → bytes), `addSignatures` (anchor inked pads in the workbook)
+
+**`js/club-signing.js`** — `loadDossier`, `commitPreview`, `signCommitmentFile` (insert club signature at bookmark)
+
+**`js/club-sheet.js`** — `zipBase`, `u8buf`, `findAf`, `findCommitment`, `partText`, `clubSlot`, `buildClubSheet` (full dossier ZIP → signing sheet (JSON)), `insertClubSignature` (places the club signature in the form and the Commitment)
 
 **`js/vault-api.js`** — `makeVaultApi`
 
@@ -108,7 +118,9 @@
 
 **`js/vault-dashboard.js`** — `myTurn` (is this file waiting for me), `waitingFor` (who must act next), `renderNext` (next-step line of a file), `renderWelcome` (welcome text by role), `loadDashboard` (read my files), `renderList` (files table), `createDossier` (new file (consent recorded))
 
-**`js/vault-dossier.js`** — `openDossier` (load one file), `closeDossier`, `canUpload` (may this account upload), `renderDossier` (file page: checklist, signatures, history, comments), `renderActions` (buttons allowed at this step), `saveEdit` (save the file's identity fields), `uploadZip` (store the application ZIP (and the club copy)), `uploadIdLater` (passport scan sent later), `downloadFile` (signed download link), `signedDoc` (document the signature refers to), `act` (sign / validate / refuse: move to the next step), `offerNotify` (prepare the e-mail to the next person), `copyLink`, `withdraw` (delete my file), `addComment` (comment on the file), `readAfClub` (club cells of the application form), `showAfClub` (compare the declared club with the file)
+**`js/vault-dossier.js`** — `openDossier` (load one file), `closeDossier`, `canUpload` (may this account upload), `renderDossier` (file page: checklist, signatures, history, comments), `renderActions` (buttons allowed at this step), `saveEdit` (save the file's identity fields), `uploadZip` (store the application ZIP (and the signing sheet)), `uploadIdLater` (passport scan sent later), `downloadFile` (signed download link), `downloadSigned`, `act` (sign / validate / refuse: move to the next step), `offerNotify` (prepare the e-mail to the next person), `notifyHtml`, `copyLink`, `withdraw` (delete my file), `addComment` (comment on the file), `readAfClub` (club cells of the application form), `showAfClub` (compare the declared club with the file)
+
+**`js/vault-president.js`** — `loadRequests`, `hasRequest`, `openRequest`, `padInit`, `padClear`, `reqReady`, `reqDone`, `signRequest`, `sendBackRequest`, `refreshAfterSign`
 
 **`js/vault-staff.js`** — `loadStaff` (staff list), `staffAdd` (add a coordinator / national member), `staffDelete` (remove one), `loadPurge` (files past their retention), `runPurge` (delete them (logged))
 
@@ -189,21 +201,21 @@
 | `camps_data.js` | 77.1 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
 | `districts_data.js` | 8.5 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 61.6 KB | what changed in each version |
+| `CHANGELOG.md` | 62.9 KB | what changed in each version |
 | `yce_form_filler.html` | 14.0 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.3 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |
 | `yce_camps.html` | 1.0 KB | old camp manager address — redirects to yce_admin.html#camps |
 | `js/toolnav.js` | 1.3 KB | tool menu under the header of every tool page |
 | `css/tools.css` | 6.9 KB | styles shared by the tool pages |
-| `yce_vault.html` | 21.2 KB | application vault HTML shell (Supabase) |
-| `supabase/vault_schema.sql` | 32.6 KB | vault database: tables, row-level security, workflow, retention |
-| `supabase/security_check.sql` | 16.5 KB | vault security self-check to run on the real project (every line must be true) |
-| `supabase/vault_hardening_2026_11.sql` | 11.0 KB | one-off upgrade of a vault installed before version 1.39.0 |
-| `docs/VAULT_SETUP.md` | 16.2 KB | vault setup guide (Supabase project, SMTP, GDPR) |
+| `yce_vault.html` | 25.3 KB | application vault HTML shell (Supabase) |
+| `supabase/vault_schema.sql` | 35.9 KB | vault database: tables, row-level security, workflow, retention |
+| `supabase/security_check.sql` | 18.0 KB | vault security self-check to run on the real project (every line must be true) |
+| `supabase/vault_reset.sql` | 2.6 KB | removes an old, never used installation before running the schema again (refuses if a file exists) |
+| `docs/VAULT_SETUP.md` | 16.4 KB | vault setup guide (Supabase project, SMTP, GDPR) |
 | `tools/build_assets.py` | 2.5 KB | regenerates js/assets.js |
 | `tools/clean_documents.py` | 4.1 KB | removes names, employer, paths and e-mail links from the metadata of documents/ |
-| `tools/build_codemap.py` | 25.0 KB | regenerates this visualisation's data and docs/CODE_MAP.md |
+| `tools/build_codemap.py` | 25.2 KB | regenerates this visualisation's data and docs/CODE_MAP.md |
 | `tests/` | 4.0 KB | security & regression tests run by GitHub Actions (npm test) |
 | `documents/` | 4.0 KB | official documents: reference form, Commitment, host-family letter, Commitment template (markers) |
 
@@ -275,9 +287,22 @@
 | Defined in | Used by | Names |
 |---|---|---|
 | `js/zip.js` | `js/xlsx.js` | inflateRaw, unzip |
+| `js/signatures.js` | `js/xlsx.js` | sigsFromWorkbook |
 | `js/vault.js` | `js/xlsx.js` | API, msg |
-| `js/zip.js` | `js/club-copy.js` | unzip, zipBudget |
-| `js/xlsx.js` | `js/club-copy.js` | buildZip, setCell |
+| `js/zip.js` | `js/docx.js` | unzip, zipCheckSize |
+| `js/xlsx.js` | `js/docx.js` | b64ToBuf, buildZip, currentDistrict, decodeEnt, escXml, setStatus |
+| `js/signatures.js` | `js/docx.js` | SIGS, dataUrlToBytes |
+| `js/vault.js` | `js/docx.js` | esc |
+| `js/xlsx.js` | `js/signatures.js` | setStatus |
+| `js/zip.js` | `js/club-signing.js` | unzip, zipCheckSize |
+| `js/xlsx.js` | `js/club-signing.js` | buildZip, decodeEnt, setStatus, syncFromTemplate, templateBuf |
+| `js/docx.js` | `js/club-signing.js` | docxSigRun |
+| `js/signatures.js` | `js/club-signing.js` | SIGS, dataUrlToBytes |
+| `js/vault.js` | `js/club-signing.js` | esc |
+| `js/zip.js` | `js/club-sheet.js` | unzip, zipBudget |
+| `js/xlsx.js` | `js/club-sheet.js` | buildZip, decodeEnt, getCellValue, parseShared, setCell |
+| `js/signatures.js` | `js/club-sheet.js` | SIGS, addSignatures |
+| `js/club-signing.js` | `js/club-sheet.js` | COMMIT_FILE, signCommitmentFile |
 | `js/vault.js` | `js/vault-api.js` | mfaVerify, sendLink, signOut |
 | `js/vault-dashboard.js` | `js/vault-api.js` | createDossier |
 | `js/vault-dossier.js` | `js/vault-api.js` | addComment |
@@ -285,14 +310,19 @@
 | `js/vault-api.js` | `js/vault.js` | makeVaultApi |
 | `js/vault-dashboard.js` | `js/vault.js` | loadDashboard |
 | `js/vault-dossier.js` | `js/vault.js` | openDossier |
+| `js/vault-president.js` | `js/vault.js` | REQUESTS, hasRequest, loadRequests, openRequest |
 | `js/vault-staff.js` | `js/vault.js` | loadPurge, loadStaff |
 | `js/vault.js` | `js/vault-dashboard.js` | API, CONSENT_VERSION, STATUS, esc, fmtD, isMinor, isStaff, jsArg, msg, show, validBirth |
 | `js/vault-dossier.js` | `js/vault-dashboard.js` | openDossier |
+| `js/vault-president.js` | `js/vault-dashboard.js` | REQUESTS |
 | `js/zip.js` | `js/vault-dossier.js` | unzip, zipBudget, zipNames |
 | `js/xlsx.js` | `js/vault-dossier.js` | getCellValue, parseShared |
-| `js/club-copy.js` | `js/vault-dossier.js` | buildClubCopy |
+| `js/club-sheet.js` | `js/vault-dossier.js` | SHEET_NAME, buildClubSheet, insertClubSignature |
 | `js/vault.js` | `js/vault-dossier.js` | API, CHECKLIST, STATUS, esc, fmtD, fmtDT, idPending, isMinor, isStaff, jsArg, latestFile, msg … |
 | `js/vault-dashboard.js` | `js/vault-dossier.js` | loadDashboard, renderNext |
+| `js/vault.js` | `js/vault-president.js` | API, esc, fmtD, jsArg, msg, sha256Hex, show |
+| `js/vault-dashboard.js` | `js/vault-president.js` | loadDashboard |
+| `js/vault-dossier.js` | `js/vault-president.js` | notifyHtml |
 | `js/vault.js` | `js/vault-staff.js` | API, esc, fmtDT, msg |
 | `js/vault-dashboard.js` | `js/vault-staff.js` | loadDashboard |
 

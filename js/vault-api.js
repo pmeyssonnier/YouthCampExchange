@@ -30,7 +30,7 @@ function makeVaultApi(sb){
     },
 
     files(id){ return x(sb.from("dossier_files").select("*").eq("dossier_id", id).order("uploaded_at", { ascending: false })); },
-    // kind "zip" = dossier complet (dossier full/) ; "club" = copie du président (dossier club/),
+    // kind "zip" = dossier complet (dossier full/) ; "club" = fiche de signature du président (dossier club/),
     // qui indique l'empreinte du dossier complet dont elle est tirée ; "id" = scan du passeport envoyé plus tard
     async upload(id, file, sha256, contents, kind, sourceSha){
       kind = kind || "zip";
@@ -52,9 +52,17 @@ function makeVaultApi(sb){
       return b.arrayBuffer();
     },
 
-    transition(id, target, note, sha){
-      return x(sb.rpc("dossier_transition", { did: id, target: target, note: note || null, doc_sha256: sha || null }));
+    transition(id, target, note, sha, ink){ // ink : signature dessinée par le président de club
+      return x(sb.rpc("dossier_transition", { did: id, target: target, note: note || null, doc_sha256: sha || null, ink: ink || null }));
     },
+    // président de club : seules données d'un dossier qui lui parviennent
+    clubRequests(){ return x(sb.rpc("club_requests")); },
+    // district et national : dernière signature dessinée du club (null pour tout autre compte)
+    async clubInk(id){
+      const r = await x(sb.from("club_inks").select("png, doc_sha256, signed_at").eq("dossier_id", id).order("signed_at", { ascending: false }).limit(1));
+      return r && r[0] || null;
+    },
+    logDownload(id, name){ return x(sb.rpc("dossier_log", { did: id, what: "download", info: { file: name } })); },
     comments(id){ return x(sb.from("comments").select("*").eq("dossier_id", id).order("created_at")); },
     addComment(id, body){ return x(sb.from("comments").insert({ dossier_id: id, body: body })); },
     events(id){ return x(sb.from("events").select("*").eq("dossier_id", id).order("at")); },

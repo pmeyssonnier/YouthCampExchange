@@ -12,10 +12,12 @@ Les e-mails ne contiennent plus qu'un lien.
 - **Signature** : signature électronique simple. Identité vérifiée par le lien envoyé par e-mail,
   horodatage, et empreinte SHA-256 de la version exacte du ZIP signée.
 - **Candidat mineur** : un parent ou tuteur approuve le dossier avant qu'il parte au club.
-- **Président de club** : il ne reçoit qu'une **copie réduite**, générée automatiquement au dépôt.
-  Elle contient l'AF sans la pièce d'identité, la religion ni la section santé, plus le Commitment.
-  Le dossier complet (avec le scan de la pièce d'identité) n'est visible que du candidat, du parent,
-  du district et du national.
+- **Président de club** : il ne voit jamais le dossier. Il lit une **fiche de signature**, tirée du ZIP au dépôt : nom du
+  candidat, club, district, saison, camps choisis, déclaration du club et texte du Commitment. Il signe une fois, à l'écran.
+  La base ne lui ouvre aucune table ; ses demandes passent par la fonction `club_requests()`.
+- **Sa signature** n'est lisible que du district et du national. Le bouton **Download with the club signature** la place dans
+  le formulaire (section XII) et dans le Commitment, après avoir vérifié que le dossier contient toujours ce que le président
+  a lu. Si le nom, le club, les camps ou le contrat ont changé, elle n'est pas insérée : il faut le faire signer de nouveau.
 - **Double authentification** obligatoire pour les coordinateurs, l'équipe nationale et les
   administrateurs : sans elle, la base ne leur donne aucun droit.
 
@@ -71,17 +73,15 @@ dossier du district C par toutes les voies : tables, fichiers stockés, fonction
 - Rien n'est enregistré : le contrôle travaille dans une transaction annulée à la fin.
 - Relancez-le après toute modification du projet : politiques, stockage, mise à jour du schéma.
 
-### Mise à niveau d'un coffre déjà installé (novembre 2026)
+### Une ancienne version est déjà installée ?
 
-Si le coffre a été installé avec une version du site antérieure à la 1.39.0, lancez **une fois**
-`supabase/vault_hardening_2026_11.sql` (SQL Editor → coller tout le fichier → Run), puis relancez
-`supabase/security_check.sql`. Une nouvelle installation n'en a pas besoin. Le script peut être relancé sans risque. Il ajoute :
+La version 1.47.0 change le schéma. Si le coffre a déjà été installé mais **n'a jamais servi** :
 
-- le **journal des changements d'intervenants** (qui a donné ou retiré quel rôle, visible dans la section
-  Team du coffre, non modifiable) et l'interdiction pour un administrateur de se donner un rôle à lui-même ;
-- le contrôle de la **saison** d'un dossier (une saison lointaine reporterait la purge de conservation) ;
-- le refus de signer avec un jeton sans heure de connexion ;
-- des bornes sur le journal des téléchargements et les commentaires, et le retrait de droits inutiles.
+1. SQL Editor → collez tout `supabase/vault_reset.sql` → **Run**. Le script retire l'ancienne installation. Il s'arrête avec
+   un message « STOP » et ne touche à rien s'il existe un seul dossier ou un seul fichier.
+2. Collez et lancez `supabase/vault_schema.sql`, déclarez de nouveau les intervenants, puis lancez le contrôle de sécurité.
+
+En cas de « STOP », ne supprimez rien : des dossiers réels sont peut-être en cause, il faut un script de mise à niveau.
 
 **Double authentification des intervenants** : un coordinateur n'a ses droits qu'après avoir enregistré son
 code à usage unique. Tant qu'il ne l'a pas fait, quiconque lit sa boîte e-mail pourrait l'enregistrer à sa
@@ -232,9 +232,9 @@ Sans le bon en-tête `x-notify-secret`, la fonction refuse tout appel : personne
 
 | Étape | Qui agit | Action |
 |---|---|---|
-| Draft | Candidat | crée son dossier, dépose le ZIP du formulaire (la copie club est générée automatiquement), l'envoie |
+| Draft | Candidat | crée son dossier, dépose le ZIP du formulaire (la fiche de signature est générée automatiquement), l'envoie |
 | Awaiting parent / guardian | Parent (candidat de moins de 18 ans) | vérifie le dossier complet, **approuve**, ou renvoie avec un commentaire |
-| Awaiting club president | Président de club | télécharge la **copie club**, vérifie, **signe**, ou renvoie avec un commentaire |
+| Awaiting club president | Président de club | lit la **fiche de signature**, **signe à l'écran**, ou renvoie avec un commentaire |
 | Awaiting district coordinator | Coordinateur du district | vérifie, **contre-signe**, ou renvoie |
 | Awaiting national YCE team | Équipe nationale | **valide**, ou renvoie |
 | Ready to send to host country | Équipe nationale | marque « envoyé au pays d'accueil » |

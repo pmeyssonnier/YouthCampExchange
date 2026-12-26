@@ -1,6 +1,6 @@
 // Isolement des dossiers du coffre (supabase/vault_schema.sql) sur PostgreSQL 16 : un dossier du
 // district C n'est visible ni modifiable par personne d'autre que son candidat, son parent, son
-// président (copie club seulement), le coordinateur du district C et le national (avec double
+// président (fiche de signature seulement), le coordinateur du district C et le national (avec double
 // authentification). Chaque accès est tenté par toutes les voies : tables, stockage, fonctions.
 import { makeVaultDb, setSession, uidFor } from './vault_db.mjs';
 import fs from 'fs';
@@ -12,6 +12,7 @@ const db = await makeVaultDb();
 const q = async (sql, p) => (await db.query(sql, p)).rows;
 const err = async (sql, p) => { try { await db.query(sql, p); return null; } catch (e) { return e.message; } };
 const h = c => c.repeat(64);
+const INK = 'data:image/png;base64,iVBORw0KGgo' + 'A'.repeat(200);
 const adult = '2000-05-01';
 const FULL = ['Application_form.xlsx', 'Commitment_to_Reciprocity.docx', 'Pass_photo.jpg', 'Payment_proof.pdf', 'ID_document.pdf', 'Letter_to_Host_Family.pdf'];
 
@@ -19,7 +20,7 @@ await db.exec('reset role');
 await db.exec(`insert into staff (email, role, district) values ('admin@x.be','admin',null), ('nat@x.be','national',null),
   ('coorda@x.be','district','A'), ('coordc@x.be','district','C')`);
 
-// un dossier envoyé par district, avec dossier complet + copie club
+// un dossier envoyé par district, avec dossier complet + fiche de signature
 let n = 0;
 async function dossier(cand, district, pres, parent = null) {
   await setSession(db, cand);
@@ -35,12 +36,12 @@ async function dossier(cand, district, pres, parent = null) {
 }
 const DA = await dossier('canda@x.be', 'A', 'presa@x.be');
 const DC = await dossier('candc@x.be', 'C', 'presc@x.be');
-await setSession(db, 'presc@x.be'); await q(`select dossier_transition($1,'club_signed',null,$2)`, [DC, h('c')]);
+await setSession(db, 'presc@x.be'); await q(`select dossier_transition($1,'club_signed',null,$2,$3)`, [DC, h('c'), INK]);
 
 // ---- contrôles positifs : les bonnes personnes voient bien le dossier C (sinon le test ne prouverait rien) ----
 const sees = async () => (await q(`select id from dossiers where id=$1`, [DC])).length === 1;
 await setSession(db, 'candc@x.be'); ok(await sees(), 'control: candidate C sees their own file');
-await setSession(db, 'presc@x.be'); ok(await sees() && (await q(`select kind from dossier_files where dossier_id=$1`, [DC])).every(f => f.kind === 'club'), 'control: president C sees the club copy only');
+await setSession(db, 'presc@x.be'); ok(!(await sees()) && (await q(`select id from club_requests()`)).map(r => r.id).join() === DC, 'control: president C gets their signing request, not the file');
 await setSession(db, 'coordc@x.be', 'aal2'); ok(await sees() && (await q(`select id from dossier_files where dossier_id=$1`, [DC])).length === 2, 'control: coordinator C (with MFA) sees the full file');
 await setSession(db, 'nat@x.be', 'aal2'); ok(await sees(), 'control: national team (with MFA) sees the file');
 
@@ -64,6 +65,8 @@ for (const [who, email, aal, unconfirmed] of OUTSIDERS) {
   if (await read(`select id from dossier_files where dossier_id=$1`)) leaks.push('file records');
   if (await read(`select id from storage.objects where name like $1::text || '/%'`)) leaks.push('stored files');
   if (await read(`select id from signatures where dossier_id=$1`)) leaks.push('signatures');
+  if (await read(`select signature_id from club_inks where dossier_id=$1`)) leaks.push('drawn club signature');
+  if (await read(`select id from club_requests() where id=$1`)) leaks.push('club_requests()');
   if (await read(`select id from comments where dossier_id=$1`)) leaks.push('comments');
   if (await read(`select id from events where dossier_id=$1`)) leaks.push('history');
   // fonctions appelables par l'API (rpc) : aucune ne doit renvoyer le contenu d'un dossier d'autrui
@@ -129,14 +132,29 @@ ok(DA !== DC, 'two districts set up');
   if (st.status === 'submitted') {
     const club = (await q(`select sha256 from dossier_files where dossier_id = $1 and kind = 'club' order by uploaded_at desc limit 1`, [DA]))[0];
     await db.exec(`set role authenticated; select set_config('request.jwt.claims', '${JSON.stringify({ sub: uidFor(st.president_email), email: st.president_email, aal: 'aal1', role: 'authenticated' })}', false)`);
-    ok(/sign in again/.test(await err(`select dossier_transition($1, 'club_signed', null, $2)`, [DA, club.sha256]) || ''), 'a token without sign-in time cannot sign');
+    ok(/sign in again/.test(await err(`select dossier_transition($1, 'club_signed', null, $2, $3)`, [DA, club.sha256, INK]) || ''), 'a token without sign-in time cannot sign');
     await db.exec('reset role');
   } else ok(true, 'a token without sign-in time cannot sign (district A file not at the president step in this run)');
-  const mig = fs.readFileSync(ROOT + '/supabase/vault_hardening_2026_11.sql', 'utf8');
-  let migErr = null; try { await db.exec(mig); await db.exec(mig); } catch (e) { migErr = e.message; }
-  ok(migErr === null, 'the upgrade script for an installed project runs, twice, without error' + (migErr ? ': ' + migErr : ''));
+}
+
+// ---- retrait d'une ancienne installation (supabase/vault_reset.sql) : refusé s'il reste un dossier ou un fichier, sinon le schéma se réinstalle ----
+{
+  const reset = fs.readFileSync(ROOT + '/supabase/vault_reset.sql', 'utf8'), schema = fs.readFileSync(ROOT + '/supabase/vault_schema.sql', 'utf8');
+  const run = async sql => { try { await db.exec(sql); return null; } catch (e) { await db.exec('rollback'); return e.message; } };
+  await db.exec('reset role');
+  const before = (await q(`select count(*)::int n from dossiers`))[0].n;
+  ok(/STOP: \d+ application file/.test(await run(reset) || '') && before > 0 && (await q(`select count(*)::int n from dossiers`))[0].n === before, 'reset refused while the vault holds a file, nothing changed');
+  await db.exec(`delete from dossiers`);
+  ok(/STOP: \d+ stored file/.test(await run(reset) || '') && (await q(`select to_regclass('public.dossiers') is not null y`))[0].y, 'reset refused while stored files remain');
+  await db.exec(`delete from storage.objects`);
+  const e1 = await run(reset); ok(e1 === null, 'reset of an empty vault' + (e1 ? ': ' + e1 : ''));
+  const left = (await q(`select (select count(*) from pg_proc p join pg_namespace s on s.oid=p.pronamespace where s.nspname='public')::int f, (select count(*) from pg_policies where tablename='objects')::int p,
+    (select count(*) from pg_tables where schemaname='public')::int t, (select count(*) from pg_type y join pg_namespace s on s.oid=y.typnamespace where s.nspname='public' and y.typtype='e')::int e`))[0];
+  ok(left.f + left.p + left.t + left.e === 0, 'nothing of the old installation is left ' + JSON.stringify(left));
+  const e2 = await run(schema); ok(e2 === null, 'the schema installs again after the reset' + (e2 ? ': ' + e2 : ''));
   const res = await db.exec(fs.readFileSync(ROOT + '/supabase/security_check.sql', 'utf8'));
   const rows = (res.find(r => r.fields && r.fields.some(f => f.name === 'check_name')) || { rows: [] }).rows;
-  ok(rows.length >= 24 && rows.every(r => r.ok), 'after the upgrade script, security_check.sql is still all true (' + rows.length + ' checks)');
+  ok(rows.length >= 28 && rows.every(r => r.ok), 'security_check.sql is all true on the new installation (' + rows.length + ' checks)');
+  ok(await run(reset) === null && await run(reset) === null, 'the reset script can run on an empty project');
 }
 process.exit(t.done() ? 1 : 0);
