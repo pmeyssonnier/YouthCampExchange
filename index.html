@@ -7,13 +7,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lions YCE Belgium — Youth Camp & Exchange MD112</title>
 <meta name="description" content="Lions Youth Camp & Exchange Belgium MD112 — international youth exchanges and camps for young people aged 16–30. Explore 90+ camps in 36 countries.">
-<link rel="stylesheet" href="css/fonts.css?v=1.45.10.d881c73d">
+<link rel="stylesheet" href="css/fonts.css?v=1.46.0.d881c73d">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <script>try{if(localStorage.getItem('yce-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <!-- bibliothèques servies par le site lui-même (vendor/, versions figées) : aucun code tiers chargé depuis un CDN -->
-<script src="vendor/d3-7.8.5.min.js?v=1.45.10.d6b03aef"></script>
-<script src="vendor/topojson-3.0.2.min.js?v=1.45.10.b47a003c"></script>
-<link rel="stylesheet" href="css/site.css?v=1.45.10.44e251a7">
+<script src="vendor/d3-7.8.5.min.js?v=1.46.0.d6b03aef"></script>
+<script src="vendor/topojson-3.0.2.min.js?v=1.46.0.b47a003c"></script>
+<link rel="stylesheet" href="css/site.css?v=1.46.0.44e251a7">
 </head>
 <body>
 
@@ -239,14 +239,14 @@
       <div class="step reveal"><div class="step-n">2</div><h4>Contact your district responsable</h4><p>Call or e-mail the coordinator of your district (see below): they confirm which camps are open and help you with the file. Camp contacts are handled by the coordinators.</p></div>
       <div class="step reveal"><div class="step-n">3</div><h4>Pay the administration fee</h4><p>Transfer the <span class="fee-amt">€125</span> administration fee to the YCE account, mentioning your name, destination and district. Save the proof as PDF or JPEG: you attach it to the form.</p></div>
       <div class="step reveal"><div class="step-n">4</div><h4>Fill in the form online</h4><p>Open the online form of your district (cards below), in English on a computer. <strong>🔎 Check missing fields</strong> tells you what is left. Attach your documents, sign on screen with a parent or guardian, validate the Commitment, then generate your file: <strong>one ZIP</strong>.</p></div>
-      <div class="step reveal"><div class="step-n">5</div><h4>Upload it to the vault &amp; follow the approvals</h4><p>In the <a href="yce_vault.html">application vault</a>, start your application with the e-mail addresses of your club president and of a parent or guardian, then upload the ZIP. They sign in with a link sent to their e-mail — <strong>warn them</strong>. Your district responsable verifies it and the national team coordinates your placement.</p></div>
+      <div class="step reveal"><div class="step-n">5</div><h4 data-vault="open" hidden>Upload it to the vault &amp; follow the approvals</h4><p data-vault="open" hidden>In the <a href="yce_vault.html">application vault</a>, start your application with the e-mail addresses of your club president and of a parent or guardian, then upload the ZIP. They sign in with a link sent to their e-mail — <strong>warn them</strong>. Your district responsable verifies it and the national team coordinates your placement.</p><h4 data-vault="closed">Keep your file &amp; tell your district responsable</h4><p data-vault="closed">The secure application vault, where files are uploaded and signed by the club president, is <strong>not open yet</strong>. Keep your ZIP in a safe place and tell your district responsable that it is ready: they will let you know when to upload it. <strong>Do not send it by e-mail</strong> — it contains your ID scan. If the deadline of your camp is close, call them now.</p></div>
     </div>
     <div class="apply-detail">
       <div class="doc-card reveal">
         <h3>📄 Required documents</h3>
         <ul class="doc-list">
           <li><strong>Application form</strong>: fill it in online (cards below — it stamps your district) in English on a computer; handwritten forms are rejected. It is saved as an Excel file inside your ZIP; the blank form stays downloadable <span class="doc-fmt">XLSX</span></li>
-          <li><strong>Signatures</strong>: you and your parent or guardian sign on screen in the form; your sponsoring club president signs in the application vault</li>
+          <li><strong>Signatures</strong>: you and your parent or guardian sign on screen in the form; your sponsoring club president signs <span data-vault="open" hidden>in the application vault</span><span data-vault="closed">later, when the application vault opens</span></li>
           <li><strong><a href="documents/Commitment%20to%20Reciprocity.docx" download style="color:inherit;text-decoration:underline dotted">Commitment to Reciprocity</a></strong>: read and validated in the form, which adds the signed document to your ZIP — <a href="documents/Commitment%20to%20Reciprocity.docx" download>📥 read it first</a> <span class="doc-fmt">DOCX</span></li>
           <li><strong><a href="documents/Letter_to_Host_Family.docx" download style="color:inherit;text-decoration:underline dotted">Letter of introduction</a></strong> to your (still unknown) host family, in English: who you are and why you want to take part — <a href="documents/Letter_to_Host_Family.docx" download>📥 template</a> <span class="doc-fmt">DOCX</span></li>
           <li><strong>Passport scan</strong> if one of your camp choices is outside Europe (United Kingdom included) — otherwise your Belgian ID card is enough. If your passport is being renewed, you can send the scan later. <span class="doc-fmt">PDF/JPG</span></li>
@@ -277,8 +277,9 @@
     <p class="sec-sub reveal" style="margin-bottom:22px">Not sure which district your Lions Club belongs to? Ask the club that sponsors you. Each district has its own application form — download it directly below.</p>
     <!-- cartes générées depuis la constante DISTRICTS (camps_data.js) par js/site-ui.js -->
     <div class="dist-grid" id="dist-grid"></div>
-    <p class="sec-sub reveal" style="margin-top:26px">🖋️ <strong>Lions Club chairman?</strong> Your candidate has entered your e-mail address in the <a href="yce_vault.html" style="color:inherit;text-decoration:underline dotted"><strong>application vault</strong></a>: sign in there with that address to review and sign the file.
+    <p data-vault="open" hidden class="sec-sub reveal" style="margin-top:26px">🖋️ <strong>Lions Club chairman?</strong> Your candidate has entered your e-mail address in the <a href="yce_vault.html" style="color:inherit;text-decoration:underline dotted"><strong>application vault</strong></a>: sign in there with that address to review and sign the file.
     Received the files by e-mail instead? <a href="yce_form_filler.html?sign=club" style="color:inherit;text-decoration:underline dotted"><strong>Sign them online</strong></a> — load the files, sign on screen (or upload an image of your signature) and send the countersigned files back.</p>
+    <p data-vault="closed" class="sec-sub reveal" style="margin-top:26px">🖋️ <strong>Lions Club chairman?</strong> You will review and sign the file of your candidate in the application vault, which is not open yet. There is nothing to sign for now: the candidate or the district responsable will contact you.</p>
   </div>
 </section>
 
@@ -367,14 +368,14 @@
 </div>
 <div class="tt" id="tt"><div class="tt-title" id="tt-t"></div><div class="tt-count" id="tt-c"></div><div class="tt-hint" id="tt-h"></div></div>
 
-<script src="js/version.js?v=1.45.10.30705bde"></script>
-<script src="camps_data.js?v=1.45.10.9b5b9949"></script>
-<script src="districts_data.js?v=1.45.10.159fd41a"></script>
-<script src="js/clean-html.js?v=1.45.10.814230e0"></script>
-<script src="js/site-data.js?v=1.45.10.9eaa4932"></script>
-<script src="js/site-explorer.js?v=1.45.10.c928eded"></script>
-<script src="js/site-map.js?v=1.45.10.47758bae"></script>
-<script src="js/site-modal.js?v=1.45.10.28b4f4bd"></script>
-<script src="js/site-ui.js?v=1.45.10.e62bff24"></script>
+<script src="js/version.js?v=1.46.0.c3473de1"></script>
+<script src="camps_data.js?v=1.46.0.9b5b9949"></script>
+<script src="districts_data.js?v=1.46.0.d7cf3d0f"></script>
+<script src="js/clean-html.js?v=1.46.0.814230e0"></script>
+<script src="js/site-data.js?v=1.46.0.9eaa4932"></script>
+<script src="js/site-explorer.js?v=1.46.0.c928eded"></script>
+<script src="js/site-map.js?v=1.46.0.47758bae"></script>
+<script src="js/site-modal.js?v=1.46.0.28b4f4bd"></script>
+<script src="js/site-ui.js?v=1.46.0.ad9f0e2d"></script>
 </body>
 </html>

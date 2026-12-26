@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lions YCE — Application Vault</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="css/tools.css?v=1.45.10.d6de2eaa">
+<link rel="stylesheet" href="css/tools.css?v=1.46.0.d6de2eaa">
 <style id="noframe">html{display:none!important}</style>
-<script src="js/noframe.js?v=1.45.10.85617a56"></script>
+<script src="js/noframe.js?v=1.46.0.85617a56"></script>
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem('yce-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <style>
@@ -110,6 +110,14 @@ ul.plain li.old{opacity:0.6;}
     <div class="sec-head"><span class="sec-title">Vault not configured yet</span></div>
     <div class="sec-body"><p class="hint">This deployment has no secure vault connected. The administrator must create the Supabase project and fill in
       <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> in <code>districts_data.js</code> — see <code>docs/VAULT_SETUP.md</code>.</p></div>
+  </div>
+
+  <div class="section" id="vault-closed" hidden>
+    <div class="sec-head"><span class="sec-title">The application vault is not open yet</span></div>
+    <div class="sec-body">
+      <p><b>Candidates:</b> fill in the <a href="index.html#apply" style="color:var(--gold)">online form</a>, keep the ZIP it generates in a safe place and tell your district coordinator that your file is ready. They will let you know when to upload it here. Do not send it by e-mail: it contains your ID scan.</p>
+      <p style="margin-top:10px"><b>Parents and club presidents:</b> there is nothing to sign for now. You will be contacted when the vault opens.</p>
+    </div>
   </div>
 
   <div class="section" id="login" hidden>
@@ -273,21 +281,21 @@ ul.plain li.old{opacity:0.6;}
   </div>
   <datalist id="camp-list"></datalist>
 </main>
-<script src="js/version.js?v=1.45.10.30705bde"></script>
-<script src="js/toolnav.js?v=1.45.10.540a0f90"></script>
-<script src="js/theme.js?v=1.45.10.8bd1d199"></script>
-<script src="camps_data.js?v=1.45.10.9b5b9949"></script>
-<script src="districts_data.js?v=1.45.10.159fd41a"></script>
+<script src="js/version.js?v=1.46.0.c3473de1"></script>
+<script src="js/toolnav.js?v=1.46.0.540a0f90"></script>
+<script src="js/theme.js?v=1.46.0.8bd1d199"></script>
+<script src="camps_data.js?v=1.46.0.9b5b9949"></script>
+<script src="districts_data.js?v=1.46.0.d7cf3d0f"></script>
 <script>document.querySelectorAll('.md-lbl').forEach(function(e){if(typeof MD!=='undefined')e.textContent=MD;});</script>
-<script src="js/zip.js?v=1.45.10.912def0f"></script>
-<script src="js/xlsx.js?v=1.45.10.f061796f"></script>
-<script src="js/club-copy.js?v=1.45.10.138e0b4d"></script>
+<script src="js/zip.js?v=1.46.0.912def0f"></script>
+<script src="js/xlsx.js?v=1.46.0.f061796f"></script>
+<script src="js/club-copy.js?v=1.46.0.138e0b4d"></script>
 <!-- client Supabase servi par le site (vendor/, version figée) : un CDN compromis ne peut pas lire les dossiers -->
-<script src="vendor/supabase-js-2.45.4.js?v=1.45.10.8596965f"></script>
-<script src="js/vault-api.js?v=1.45.10.e0c138e3"></script>
-<script src="js/vault.js?v=1.45.10.00f08906"></script>
-<script src="js/vault-dashboard.js?v=1.45.10.3742f861"></script>
-<script src="js/vault-dossier.js?v=1.45.10.7f4d6e1e"></script>
-<script src="js/vault-staff.js?v=1.45.10.f499fd01"></script>
+<script src="vendor/supabase-js-2.45.4.js?v=1.46.0.8596965f"></script>
+<script src="js/vault-api.js?v=1.46.0.e0c138e3"></script>
+<script src="js/vault.js?v=1.46.0.72218250"></script>
+<script src="js/vault-dashboard.js?v=1.46.0.3742f861"></script>
+<script src="js/vault-dossier.js?v=1.46.0.7f4d6e1e"></script>
+<script src="js/vault-staff.js?v=1.46.0.f499fd01"></script>
 </body>
 </html>

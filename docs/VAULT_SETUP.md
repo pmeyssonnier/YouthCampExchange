@@ -151,6 +151,17 @@ La clé **anon** est publique par conception : c'est la base qui protège les do
 règles d'accès installées à l'étape 2.
 **Ne copiez jamais la clé `service_role`** dans le site : elle contourne toutes les protections.
 
+### Ouvrir le coffre aux candidats
+
+Tant que `const VAULT_OPEN = false;` figure dans `districts_data.js`, le coffre est en pause : le site demande aux
+candidats de garder leur dossier et la page du coffre ne propose pas de connexion. Faites vos essais avec
+`yce_vault.html?preview` et des dossiers **fictifs**. La pause ne protège pas la base elle-même : ce sont les règles
+d'accès (§ 2) qui le font.
+
+Passez à `const VAULT_OPEN = true;` (par une PR) quand tout ceci est fait : contrôle de sécurité entièrement `true`,
+envoi des e-mails testé, double authentification enregistrée par chaque intervenant, points RGPD du § 6 réglés,
+parcours complet essayé avec un candidat fictif.
+
 ## 4 bis. E-mails automatiques à chaque étape (recommandé)
 
 Sans cette étape, la page propose à chaque intervenant d'écrire lui-même l'e-mail à la personne suivante.

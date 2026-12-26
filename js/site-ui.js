@@ -14,6 +14,12 @@
   document.getElementById('brx-meta').innerHTML=chips.map(c=>`<span class="brx-chip">${c}</span>`).join('');
 })();
 
+// application vault open or paused (VAULT_OPEN, districts_data.js): shows the matching texts of "How to apply"
+(function(){
+  const open=(typeof VAULT_OPEN==='undefined'||VAULT_OPEN)&&typeof SUPABASE_URL!=='undefined'&&!!SUPABASE_URL;
+  document.querySelectorAll('[data-vault]').forEach(e=>{e.hidden=(e.dataset.vault==='open')!==open;});
+})();
+
 // "Camp list updated on …" — date written by the administration at each save (UPDATED, camps_data.js)
 (function(){
   const e=document.getElementById('list-updated');

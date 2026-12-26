@@ -14,6 +14,10 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // true une fois la fonction vault-notify installée (docs/VAULT_SETUP.md) : le coffre prévient lui-même
 // la personne suivante par e-mail ; false : chacun écrit l'e-mail proposé par la page.
 const VAULT_AUTO_EMAIL = false;
+// false : coffre en pause (pas encore installé et contrôlé) — le site dit aux candidats de garder leur dossier,
+// la page du coffre ne propose pas de connexion (essais de l'équipe : yce_vault.html?preview, données fictives).
+// true : coffre ouvert, les textes du site changent d'eux-mêmes.
+const VAULT_OPEN = false;
 
 // Multiple District et pays de CE déploiement — écrits dans le formulaire à l'ouverture
 // (le fichier de référence est neutre : aucune référence au MD ni au pays).

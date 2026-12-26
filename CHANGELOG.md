@@ -5,6 +5,11 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.46.0 — 2026-12-26
+
+- **Application vault paused until it is installed and checked.** The home page and the form sent candidates to a vault that is not ready. They are now told to keep their ZIP, to tell their district coordinator that it is ready and not to send it by e-mail; club presidents are told that there is nothing to sign yet. The vault page says that it is not open and offers no sign-in. The upload button of the form is hidden.
+- New `VAULT_OPEN` setting in `districts_data.js`: `true` opens the vault again and the texts change by themselves. During the installation, the team can test with `yce_vault.html?preview` and fictional files.
+
 ## 1.45.10 — 2026-12-25
 
 - **Bursa: Instagram link corrected.** The account is `lionsyecampbursa`; the name taken from the camp list had one "c" too many.
