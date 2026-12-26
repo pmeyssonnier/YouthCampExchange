@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `96a9b1a`, 2026-12-26 14:28 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `32f5a20`, 2026-12-26 21:55 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -18,13 +18,13 @@
 
 | File | Role |
 |---|---|
-| index.html (381 ln, 26.9 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
+| index.html (382 ln, 27.9 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
 | css/site.css (475 ln, 38.1 KB) | site + explorer + map + modal styles, light/dark, responsive |
 | js/site-data.js (103 ln, 7.5 KB) | date helpers, CAMPS enrichment, season stats, HTML escaping (esc / jsArg / safeUrl / cleanHtml) |
 | js/site-explorer.js (319 ln, 19.5 KB) | directory: getFiltered/getSorted/renderTable + all filters, tabs |
 | js/site-map.js (238 ln, 21.9 KB) | world map (D3): initMap/renderWorldBubbles/zoomContinent/zoomCountry/showCountryCamps |
 | js/site-modal.js (112 ln, 7.7 KB) | camp detail modal: showCampDetail/buildTimeline |
-| js/site-ui.js (149 ln, 8.9 KB) | theme toggle, mobile nav, scroll-reveal, Belgium teaser — runs init |
+| js/site-ui.js (155 ln, 9.3 KB) | theme toggle, mobile nav, scroll-reveal, Belgium teaser — runs init |
 
 ## Form filler modules
 
@@ -41,7 +41,7 @@
 | `js/sections.js` | 164 | 10.5 KB | declarative form definition (SECTIONS, camps list, mode flags) |
 | `js/country.js` | 129 | 6.8 KB | default country, dial codes, phone normalisation |
 | `js/render.js` | 323 | 19.1 KB | section/widget rendering, X-groups, counter |
-| `js/form.js` | 249 | 16.6 KB | orchestration: generate() and init() — loaded last |
+| `js/form.js` | 253 | 17.1 KB | orchestration: generate() and init() — loaded last |
 
 **`js/zip.js`** — `zipBudget`, `zipCheckSize`, `zipDirectory` (validated central directory, no decompression), `zipNames` (file names of an archive without decompressing), `inflateRaw` (native inflate), `unzip` (parse a zip into [{name,data}] within ZIP_LIMITS)
 
@@ -61,7 +61,7 @@
 
 **`js/render.js`** — `esc` (escape HTML), `jsArg`, `render` (render all sections & widgets), `depShow` (conditional 'specify' fields), `xsel` (X-group selection), `initLists` (country/camp datalists), `syncCamps` (filter camps by country), `ynClick` (Yes/No & pill buttons), `refreshYn` (sync button visuals), `updState` (State field visibility), `attChecklist`, `formItems`, `upd` (fields-completed counter), `emailProblem`, `formProblems`, `missingClose`, `missingGo`, `checkMissing`
 
-**`js/form.js`** — `signSummary`, `generate` (orchestrator: cells, signatures, downloads, e-mails), `openVault`, `adminOptions`, `init` (mode setup + startup)
+**`js/form.js`** — `signSummary`, `generate` (orchestrator: cells, signatures, downloads, e-mails), `vaultOpen`, `openVault`, `adminOptions`, `init` (mode setup + startup)
 
 ## Tracker modules
 
@@ -91,7 +91,7 @@
 | `js/xlsx.js` | 260 | 13.1 KB | ZIP writing + workbook cell read/write |
 | `js/club-copy.js` | 49 | 2.8 KB | vault: reduced copy for the club president (AF without ID, religion, health + Commitment) |
 | `js/vault-api.js` | 93 | 5.7 KB | vault: the only layer talking to Supabase |
-| `js/vault.js` | 165 | 9.7 KB | vault UI core: constants, helpers, start-up, sign-in link, two-step verification |
+| `js/vault.js` | 170 | 10.0 KB | vault UI core: constants, helpers, start-up, sign-in link, two-step verification |
 | `js/vault-dashboard.js` | 93 | 5.8 KB | vault UI: dashboard — list of files, whose turn, new file |
 | `js/vault-dossier.js` | 300 | 19.6 KB | vault UI: one file — display, upload, sign-off, notify, comments, club declared in the form |
 | `js/vault-staff.js` | 55 | 3.3 KB | vault UI: staff (coordinators, national team) and retention purge |
@@ -168,7 +168,7 @@
 | `js/site-explorer.js` | 319 | 19.5 KB | camp directory: filters with live counts, sorting, table, phone cards |
 | `js/site-map.js` | 238 | 21.9 KB | world map (D3): continents, countries, one dot per camp |
 | `js/site-modal.js` | 112 | 7.7 KB | camp sheet (modal) with its timeline |
-| `js/site-ui.js` | 149 | 8.9 KB | team, payment and district cards, theme, mobile menu — runs init |
+| `js/site-ui.js` | 155 | 9.3 KB | team, payment and district cards, theme, mobile menu — runs init |
 
 **`js/clean-html.js`** — `safeUrl`, `cleanHtml`
 
@@ -187,20 +187,20 @@
 | File | Size | Role |
 |---|---:|---|
 | `camps_data.js` | 77.1 KB | season data: SEASON + YEAR + RAW camps — common to every deployment |
-| `districts_data.js` | 8.2 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
+| `districts_data.js` | 8.5 KB | per-deployment data: SITE_REPO + DISTRICTS coordinators |
 | `js/version.js` | 0.5 KB | site version number (VERSION), shown on every page — bumped by each pull request |
-| `CHANGELOG.md` | 61.0 KB | what changed in each version |
+| `CHANGELOG.md` | 61.6 KB | what changed in each version |
 | `yce_form_filler.html` | 14.0 KB | filler HTML shell + styles |
 | `yce_tracker.html` | 9.3 KB | tracker HTML shell + styles |
 | `yce_admin.html` | 28.1 KB | administration HTML shell: tabs Site & season / Camps / Documents |
 | `yce_camps.html` | 1.0 KB | old camp manager address — redirects to yce_admin.html#camps |
 | `js/toolnav.js` | 1.3 KB | tool menu under the header of every tool page |
 | `css/tools.css` | 6.9 KB | styles shared by the tool pages |
-| `yce_vault.html` | 20.6 KB | application vault HTML shell (Supabase) |
+| `yce_vault.html` | 21.2 KB | application vault HTML shell (Supabase) |
 | `supabase/vault_schema.sql` | 32.6 KB | vault database: tables, row-level security, workflow, retention |
 | `supabase/security_check.sql` | 16.5 KB | vault security self-check to run on the real project (every line must be true) |
 | `supabase/vault_hardening_2026_11.sql` | 11.0 KB | one-off upgrade of a vault installed before version 1.39.0 |
-| `docs/VAULT_SETUP.md` | 15.5 KB | vault setup guide (Supabase project, SMTP, GDPR) |
+| `docs/VAULT_SETUP.md` | 16.2 KB | vault setup guide (Supabase project, SMTP, GDPR) |
 | `tools/build_assets.py` | 2.5 KB | regenerates js/assets.js |
 | `tools/clean_documents.py` | 4.1 KB | removes names, employer, paths and e-mail links from the metadata of documents/ |
 | `tools/build_codemap.py` | 25.0 KB | regenerates this visualisation's data and docs/CODE_MAP.md |

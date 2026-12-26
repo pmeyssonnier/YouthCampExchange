@@ -1,10 +1,11 @@
 // Scan de la pièce d'identité : ajouté au dossier ZIP, jamais gardé dans le brouillon, reconnu par le tracker.
 import { chromium } from '@playwright/test';
 import fs from 'fs';
-import { FIX, launchOpts, serve, checker } from './helpers.mjs';
+import { FIX, ROOT, launchOpts, serve, checker } from './helpers.mjs';
 
 const t = checker('form ID document');
-const srv = await serve(8911);
+// coffre ouvert, quel que soit l'état du site (la pause est vérifiée par vault_pause.test.mjs)
+const srv = await serve(8911, { '/districts_data.js': fs.readFileSync(ROOT + '/districts_data.js', 'utf8').replace(/const VAULT_OPEN = \w+;/, 'const VAULT_OPEN = true;') });
 const br = await chromium.launch(launchOpts);
 const ctx = await br.newContext({ acceptDownloads: true });
 const pg = await ctx.newPage(); const errs = [];

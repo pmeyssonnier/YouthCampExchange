@@ -38,6 +38,8 @@ This is the path a candidate follows today. The public site's *How to apply* sec
 | 9 | District coordinator | Checks the file (tracker or vault), **validates** it and passes it on. | `yce_vault.html`, `yce_tracker.html` |
 | 10 | National team | **Validates** and sends the file to the host country; the status then becomes *accepted* or *refused* and the candidate sees it in the vault. | `yce_vault.html` |
 
+> **The vault is paused for now** (`VAULT_OPEN = false` in `districts_data.js`): steps 6 to 8 wait until it is installed and checked. The site tells candidates to keep their ZIP, to warn their district coordinator and not to send it by e-mail. Setting `VAULT_OPEN = true` opens the vault and restores the texts.
+
 Things that are easy to miss:
 
 - **Who warns whom.** The automatic e-mails of the vault (`VAULT_AUTO_EMAIL` in `districts_data.js`) are **off** for now: after each step the file page offers a pre-filled e-mail (`mailto:`) to the next person, who then signs in with the e-mail address entered at step 6. If a parent or president says they received nothing, check that address first.

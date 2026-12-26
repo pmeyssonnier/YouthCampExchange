@@ -70,6 +70,11 @@ function applicationSeason(){
 async function vaultInit(){
   const configured = typeof SUPABASE_URL !== "undefined" && SUPABASE_URL && typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY;
   if(!configured || typeof makeVaultApi !== "function"){ show("cfg-missing", true); return; }
+  // coffre en pause : aucune connexion proposée ; ?preview = essais de l'équipe avant l'ouverture
+  if(typeof VAULT_OPEN !== "undefined" && !VAULT_OPEN){
+    if(!new URLSearchParams(location.search).has("preview")){ show("vault-closed", true); return; }
+    msg("Test access: the vault is not open yet. Use fictional files only.", "err");
+  }
   if(typeof supabase === "undefined"){ msg("The secure vault library could not be loaded. Check your connection and reload.", "err"); return; }
   API = makeVaultApi(supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY));
   fillStaticLists();
