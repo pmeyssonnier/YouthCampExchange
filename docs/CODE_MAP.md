@@ -1,7 +1,7 @@
 # Code map — Lions YCE
 
 > **Generated file — do not edit by hand.** Rebuilt by `python3 tools/build_codemap.py` (run automatically on every push to `main`).
-> Commit `32f5a20`, 2026-12-26 21:55 UTC. Interactive version: [`code_map.html`](code_map.html).
+> Commit `bb08206`, 2026-12-26 22:01 UTC. Interactive version: [`code_map.html`](code_map.html).
 
 ## Pages
 
@@ -18,7 +18,7 @@
 
 | File | Role |
 |---|---|
-| index.html (382 ln, 27.9 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
+| index.html (382 ln, 27.8 KB) | HTML shell: nav · hero · program · explorer · Brussels · apply · testimonials · team · footer |
 | css/site.css (475 ln, 38.1 KB) | site + explorer + map + modal styles, light/dark, responsive |
 | js/site-data.js (103 ln, 7.5 KB) | date helpers, CAMPS enrichment, season stats, HTML escaping (esc / jsArg / safeUrl / cleanHtml) |
 | js/site-explorer.js (319 ln, 19.5 KB) | directory: getFiltered/getSorted/renderTable + all filters, tabs |
