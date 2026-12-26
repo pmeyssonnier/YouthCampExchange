@@ -4,8 +4,8 @@ import os, random, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIX = os.path.join(HERE, '.fixtures')
-ZT, VZ = os.path.join(FIX, 'ziptest'), os.path.join(FIX, 'vaultzip')
-os.makedirs(ZT, exist_ok=True); os.makedirs(VZ, exist_ok=True)
+ZT = os.path.join(FIX, 'ziptest')
+os.makedirs(ZT, exist_ok=True)
 
 def z(path, entries, method=zipfile.ZIP_DEFLATED, level=None):
     with zipfile.ZipFile(path, 'w', method, compresslevel=level) as f:
@@ -49,14 +49,4 @@ with zipfile.ZipFile(os.path.join(ZT, 'candidate.zip'), 'w', zipfile.ZIP_DEFLATE
     f.write(os.path.join(ROOT, 'documents', 'Application_form_2026_MD112.xlsx'), 'Application_form_2027_112A_Doe_Jane.xlsx')
     f.write(os.path.join(ROOT, 'documents', 'Commitment to Reciprocity.docx'), 'Commitment_to_Reciprocity_2027_112A_Doe_Jane.docx')
     f.writestr('Pass_photo_2027_112A_Doe_Jane.jpg', os.urandom(300000))
-# versions successives d'un dossier pour le coffre : vrais AF et Commitment (la copie club en est tirée)
-AF = open(os.path.join(ROOT, 'documents', 'Application_form_2026_MD112.xlsx'), 'rb').read()
-CM = open(os.path.join(ROOT, 'documents', 'Commitment to Reciprocity.docx'), 'rb').read()
-v1 = [('Application_form_2027_112A_Doe_Jane.xlsx', AF), ('Commitment_to_Reciprocity_2027_112A_Doe_Jane.docx', CM),
-      ('Pass_photo_2027_112A_Doe_Jane.jpg', b'jpg'), ('Payment_proof_2027_112A_Doe_Jane.pdf', b'%PDF-1.4')]
-z(os.path.join(VZ, 'Dossier_v1.zip'), v1)   # incomplet : ni pièce d'identité ni lettre
-z(os.path.join(VZ, 'Dossier_v2.zip'), v1 + [('ID_document_2027_112A_Doe_Jane.pdf', b'%PDF-1.4 passport'),
-                                            ('Letter_to_Host_Family_2027_112A_Doe_Jane.pdf', b'%PDF-1.4 letter')])
-z(os.path.join(VZ, 'Dossier_late.zip'), v1 + [('ID_document_TO_FOLLOW_2027_112A_Doe_Jane.txt', b'Passport being renewed'),
-                                              ('Letter_to_Host_Family_2027_112A_Doe_Jane.pdf', b'%PDF-1.4 letter')])
 print('fixtures written to', FIX)

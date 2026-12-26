@@ -5,6 +5,14 @@ Numbering is `MAJOR.MINOR.PATCH`: PATCH for a fix, MINOR for a new feature,
 MAJOR for a change that requires users or coordinators to redo something.
 The version is shown on every page (site footer, tool headers).
 
+## 1.47.0 — 2026-12-26
+
+- **Vault: the president of the sponsoring club signs on screen, from a link.** They read a short page (candidate, club, district, season, camp choices, declaration of the club, text of the Commitment), sign once with a finger or the mouse, and have nothing to download or send back. They can also send the request back with an explanation.
+- **They no longer see the application file, not even a reduced copy.** The database gives them no table: only their requests and the signing sheet. Addresses, birth date, parents, comments, history and documents never reach them.
+- **The signature is placed on the application form and on the Commitment** when the district coordinator or the national team downloads the file (*Download with the club signature*). It is placed only if the file still contains what the president read and signed. The drawn signature is readable by the district and the national team only.
+- A Commitment without a place for the club signature (filled in by hand) is refused at upload, with the explanation.
+- Database: `vault_schema.sql` changes; `vault_reset.sql` removes an old installation that was never used, and stops if it holds a single file. It replaces `vault_hardening_2026_11.sql`. The vault stays paused (`VAULT_OPEN = false`) until it is installed and checked.
+
 ## 1.46.0 — 2026-12-26
 
 - **Application vault paused until it is installed and checked.** The home page and the form sent candidates to a vault that is not ready. They are now told to keep their ZIP, to tell their district coordinator that it is ready and not to send it by e-mail; club presidents are told that there is nothing to sign yet. The vault page says that it is not open and offers no sign-in. The upload button of the form is hidden.

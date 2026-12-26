@@ -6,8 +6,8 @@ async function openDossier(id){
   try{
     CUR = await API.getDossier(id);
     if(!CUR){ msg("This application file is not open to you (yet). It opens to the club president once the candidate has sent it — under 18, once the parent has approved it. Check that you signed in with the address the candidate entered (you are " + ME + ").", "err"); return; }
-    const res = await Promise.all([API.files(id), API.signatures(id), API.events(id), API.comments(id)]);
-    CUR_FILES = res[0] || [];
+    const res = await Promise.all([API.files(id), API.signatures(id), API.events(id), API.comments(id), API.clubInk(id)]);
+    CUR_FILES = res[0] || []; CUR_INK = res[4] || null;
     renderDossier(res[1] || [], res[2] || [], res[3] || []);
     show("dossier", true);
     $("dossier").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -17,7 +17,7 @@ async function openDossier(id){
 
 function closeDossier(){ CUR = null; show("dossier", false); history.replaceState(null, "", location.pathname); }
 
-function canUpload(d){ // le président ne dépose jamais : il ne reçoit que la copie club
+function canUpload(d){ // le président ne dépose jamais
   return (d.status === "draft" && d.candidate_email === ME) ||
          (d.status === "club_signed" && isStaff("district", d.district)) ||
          ((d.status === "district_validated" || d.status === "national_validated") && isStaff("national"));
@@ -46,22 +46,22 @@ function renderDossier(sigs, events, comments){
     showAfClub(d);
   }
 
-  // fichiers et checklist (sur le dossier complet ; le président ne voit que la copie club)
+  // fichiers et checklist (sur le dossier complet)
   const last = latestFile("zip");
-  $("d-check").innerHTML = !last && latestFile("club")
-    ? '<li class="sub">You have the club copy: the application form without health, religion and ID data, and the Commitment.</li>'
-    : CHECKLIST.map(function(c){
+  $("d-check").innerHTML = CHECKLIST.map(function(c){
     const hit = last && (last.contents || []).some(function(n){ return c.re.test(n.split("/").pop()); });
     if(/ID_document/.test(c.re.source) && hit && idPending()) return '<li class="later">⏳ ' + c.label + " — to follow (passport being renewed)</li>";
     return '<li class="' + (hit ? "yes" : "no") + '">' + (hit ? "✔" : "✖") + " " + c.label + "</li>";
   }).join("") + (last && (last.contents || []).some(function(n){ return /_club-signed\.docx$/i.test(n); })
-    ? '<li class="yes">✔ Commitment countersigned by the club</li>' : "");
+    ? '<li class="yes">✔ Commitment countersigned by the club</li>' : "") + (CUR_INK ? '<li class="yes">✔ Signature of the club president received</li>' : "");
   $("d-files").innerHTML = CUR_FILES.length ? CUR_FILES.map(function(f, i){
     return "<li" + (f !== latestFile(f.kind) ? ' class="old"' : "") + "><button class=\"lnk\" onclick=\"downloadFile(" + jsArg(f.id) + ")\">⬇ " + esc(f.file_name) + "</button>" +
       ' <span class="sub">' + (f.size_bytes / 1048576).toFixed(1) + " MB · " + esc(f.uploaded_by) + " · " + fmtDT(f.uploaded_at) +
-      " · <code>" + esc(String(f.sha256).slice(0, 10)) + "</code> · " + ({ club: "club copy", id: "passport / ID scan sent later" }[f.kind] || "full file") +
+      " · <code>" + esc(String(f.sha256).slice(0, 10)) + "</code> · " + ({ club: "signing sheet for the club president", id: "passport / ID scan sent later" }[f.kind] || "full file") +
       (f === latestFile(f.kind) ? " · <b>current</b>" : " · previous") + "</span></li>";
   }).join("") : '<li class="sub">No file yet.</li>';
+  // district et national : dossier complet avec la signature du club placée dans les deux documents
+  show("d-signed", !!(CUR_INK && last));
   show("d-upload", canUpload(d));
   // passeport à suivre : le candidat le dépose à tout moment avant l'envoi au pays d'accueil
   show("d-idupload", d.candidate_email === ME && d.status !== "draft" && idPending()
@@ -97,7 +97,6 @@ function renderDossier(sigs, events, comments){
 function renderActions(d){
   const A = [];
   const signStep = { parent_review: d.parent_email === ME ? ["submitted", "Approve as parent / guardian"] : null,
-                     submitted: d.president_email === ME ? ["club_signed", "Sign as club president"] : null,
                      club_signed: isStaff("district", d.district) ? ["district_validated", "Validate & countersign (district)"] : null,
                      district_validated: isStaff("national") ? ["national_validated", "Validate (national YCE team)"] : null }[d.status];
   if(d.status === "draft" && d.candidate_email === ME){
@@ -108,9 +107,8 @@ function renderActions(d){
   }
   if((d.status === "submitted" || d.status === "parent_review") && d.candidate_email === ME) A.push('<button class="btn2" onclick="act(\'draft\')">↩ Take back to edit</button>');
   if(signStep){
-    const doc = signedDoc(d);
-    A.push('<label class="chk"><input type="checkbox" id="a-reviewed"> I have downloaded and reviewed the current ' +
-      (doc && doc.kind === "club" ? "club copy" : "version") + (doc ? " (<code>" + esc(String(doc.sha256).slice(0, 10)) + "</code>)" : "") + "</label>");
+    const doc = latestFile("zip");
+    A.push('<label class="chk"><input type="checkbox" id="a-reviewed"> I have downloaded and reviewed the current version' + (doc ? " (<code>" + esc(String(doc.sha256).slice(0, 10)) + "</code>)" : "") + "</label>");
     A.push('<button class="btn" onclick="act(' + jsArg(signStep[0]) + ',true)">✍ ' + esc(signStep[1]) + "</button>");
   }
   if(d.status === "national_validated" && isStaff("national")) A.push(idPending()
@@ -122,7 +120,7 @@ function renderActions(d){
   }
   if((d.status === "accepted" || d.status === "refused") && isStaff("national")) A.push('<button class="btn2" onclick="act(\'archived\')">Archive</button>');
   const canReturn = (d.status === "parent_review" && d.parent_email === ME) ||
-                    (d.status === "submitted" && d.president_email === ME) || (d.status === "club_signed" && isStaff("district", d.district)) ||
+                    (d.status === "club_signed" && isStaff("district", d.district)) ||
                     ((d.status === "district_validated" || d.status === "national_validated") && isStaff("national"));
   if(canReturn) A.push('<button class="btn2" onclick="act(\'draft\')">↩ Send back to the candidate for correction</button>');
   $("d-actions").innerHTML = A.length ? A.join("") : '<span class="sub">No action expected from you at this step.</span>';
@@ -152,16 +150,17 @@ async function uploadZip(input){
     try{ names = zipNames(buf); }
     catch(e){ throw new Error("this file is not a valid ZIP (" + e.message + ")"); }
     const sha = await sha256Hex(buf);
-    // copie pour le président : AF sans santé, religion ni pièce d'identité + Commitment
-    $("up-status").textContent = "Preparing the club copy…";
-    const clubBlob = await buildClubCopy(buf);
-    const clubBuf = await clubBlob.arrayBuffer();
-    const clubFile = new File([clubBuf], file.name.replace(/\.zip$/i, "") + "_CLUB-COPY.zip", { type: "application/zip" });
+    // fiche du président : nom, club, camps, déclaration et texte du Commitment, rien d'autre
+    $("up-status").textContent = "Preparing the signing sheet of the club president…";
+    const sheetBuf = new TextEncoder().encode(await buildClubSheet(buf)).buffer, sheetSha = await sha256Hex(sheetBuf);
+    const sheetFile = new File([sheetBuf], SHEET_NAME, { type: "application/json" });
     $("up-status").textContent = "Uploading…";
     await API.upload(CUR.id, file, sha, names, "zip");
-    await API.upload(CUR.id, clubFile, await sha256Hex(clubBuf), zipNames(clubBuf), "club", sha);
+    await API.upload(CUR.id, sheetFile, sheetSha, [], "club", sha);
     $("up-status").textContent = "";
-    msg("Uploaded: " + file.name + " (" + names.length + " files inside) and its club copy for the president.", "ok");
+    if(CUR_INK && CUR_INK.doc_sha256 !== sheetSha) // remplacé par le district ou le national après la signature du club
+      msg("Uploaded, but the club president signed other information (name, club, camps or commitment): their signature does not apply to this version. Send the file back to the candidate so that the president signs again.", "err");
+    else msg("Uploaded: " + file.name + " (" + names.length + " files inside), with the signing sheet for the club president.", "ok");
     openDossier(CUR.id);
   }catch(e){ $("up-status").textContent = ""; msg("Upload failed: " + e.message, "err"); }
 }
@@ -189,11 +188,32 @@ async function downloadFile(fid){
   catch(e){ msg("Download failed: " + e.message, "err"); }
 }
 
-// document approuvé à l'étape en cours : la copie club pour le président, le dossier complet sinon
-function signedDoc(d){ return d.status === "submitted" && d.president_email === ME ? latestFile("club") : latestFile("zip"); }
+// dossier complet avec la signature du club insérée dans le formulaire et le Commitment (district et national).
+// Fait dans ce navigateur au moment du téléchargement : le fichier du coffre, dont les empreintes sont signées, ne change pas.
+async function downloadSigned(){
+  const f = latestFile("zip"), ink = CUR_INK, btn = $("d-signed-btn");
+  if(!f || !ink) return;
+  btn.disabled = true;
+  try{
+    msg("Placing the club signature…", "info");
+    const buf = await API.fileBytes(f);
+    if(await sha256Hex(buf) !== f.sha256) throw new Error("the stored file does not match its recorded fingerprint. Contact the national YCE team");
+    // la fiche refaite à partir de ce dossier doit être exactement celle que le président a lue et signée
+    const sheet = new TextEncoder().encode(await buildClubSheet(buf)).buffer;
+    if(await sha256Hex(sheet) !== ink.doc_sha256)
+      throw new Error("the file does not contain what the club president signed (name, club, camps or commitment changed). Send it back to the candidate so that the president signs again");
+    const blob = await insertClubSignature(buf, ink.png, ink.signed_at), name = f.file_name.replace(/\.zip$/i, "") + "_club-signed.zip";
+    await API.logDownload(CUR.id, name);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+    msg("Downloaded: " + name + ". The club signature is on the application form and on the Commitment.", "ok");
+  }catch(e){ msg("Club signature not placed: " + e.message + ".", "err"); }
+  btn.disabled = false;
+}
 
 async function act(target, needsReview){
-  const d = CUR, doc = signedDoc(d);
+  const d = CUR, doc = latestFile("zip");
   let note = null;
   if(needsReview && !$("a-reviewed").checked){ msg("Download and review the current version, then tick the box before signing.", "err"); return; }
   if(target === "draft" && d.candidate_email !== ME){
@@ -222,31 +242,32 @@ async function act(target, needsReview){
 }
 
 // e-mail de notification : un lien vers le coffre, jamais de pièce jointe
-function offerNotify(target){
-  const d = CUR;
+function offerNotify(target){ $("notify").innerHTML = notifyHtml(CUR, target); show("notify", true); }
+function notifyHtml(d, target){
   let to = "", who = "";
   if(target === "parent_review"){ to = d.parent_email; who = "your parent / guardian"; }
   else if(target === "submitted"){ to = d.president_email; who = "the club president"; }
   else if(target === "club_signed" && typeof DISTRICTS !== "undefined" && DISTRICTS[d.district]){ to = DISTRICTS[d.district].email; who = "the district coordinator"; }
   else if(target === "draft" || target === "accepted" || target === "refused"){ to = d.candidate_email; who = "the candidate"; }
   const link = selfLink(d.id);
-  const body = "Hello,\n\nThe Lions YCE application file of " + d.candidate_name + " has moved to a new step: " +
+  const body = target === "submitted"
+    ? "Dear Lions president,\n\n" + d.candidate_name + " applies for a Lions youth camp and names your club as sponsor" + (d.club ? " (" + d.club + ")" : "") +
+      ". Please read the commitment and sign for your club. It takes a few minutes, on a phone or a computer; no password is needed.\n\n" +
+      "Open this link and sign in with this e-mail address (" + to + "):\n" + link + "\n\nThere is nothing to download or send back.\n"
+    : "Hello,\n\nThe Lions YCE application file of " + d.candidate_name + " has moved to a new step: " +
     (STATUS[target] || {}).label + ".\n\nOpen it in the secure vault (sign in with your e-mail address):\n" + link +
     "\n\nThe file itself is not attached: it stays in the vault.\n";
   if(typeof VAULT_AUTO_EMAIL !== "undefined" && VAULT_AUTO_EMAIL){ // le coffre prévient lui-même (fonction vault-notify)
-    $("notify").innerHTML = "📧 <b>" + esc(who ? who.charAt(0).toUpperCase() + who.slice(1) : "The next person") + " will receive an e-mail from the vault</b>" +
-      (to ? " (" + esc(to) + ")" : "") + " with the link to this file. " + '<button class="btn2" onclick="copyLink()">Copy the link</button>';
-    show("notify", true);
-    return;
+    return "📧 <b>" + esc(who ? who.charAt(0).toUpperCase() + who.slice(1) : "The next person") + " will receive an e-mail from the vault</b>" +
+      (to ? " (" + esc(to) + ")" : "") + " with the link to this file. " + '<button class="btn2" onclick="copyLink(' + jsArg(d.id) + ')">Copy the link</button>';
   }
-  $("notify").innerHTML = "📧 <b>Now let " + esc(who || "the next person") + " know</b>" + (to ? " (" + esc(to) + ")" : "") + " — the vault does not send this e-mail for you: " +
+  return "📧 <b>Now let " + esc(who || "the next person") + " know</b>" + (to ? " (" + esc(to) + ")" : "") + " — the vault does not send this e-mail for you: " +
     (to ? '<a class="btn2" href="mailto:' + encodeURIComponent(to) + "?subject=" + encodeURIComponent("Lions YCE — application of " + d.candidate_name) +
       "&body=" + encodeURIComponent(body) + '">Write the e-mail</a> ' : "") +
-    '<button class="btn2" onclick="copyLink()">Copy the link</button>';
-  show("notify", true);
+    '<button class="btn2" onclick="copyLink(' + jsArg(d.id) + ')">Copy the link</button>';
 }
-function copyLink(){
-  const link = selfLink(CUR.id);
+function copyLink(id){
+  const link = selfLink(id);
   if(navigator.clipboard) navigator.clipboard.writeText(link).then(function(){ msg("Link copied: " + link, "ok"); }, function(){ msg(link, "info"); });
   else msg(link, "info");
 }

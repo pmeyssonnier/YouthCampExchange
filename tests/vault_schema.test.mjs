@@ -22,6 +22,7 @@ await db.exec(`insert into staff (email, role, district) values
 const FULL = ['Application_form_2027_112A_Doe_Jane.xlsx', 'Commitment_to_Reciprocity_2027_112A_Doe_Jane.docx', 'Pass_photo_2027.jpg',
   'Payment_proof_2027.pdf', 'ID_document_2027.pdf', 'Letter_to_Host_Family_2027.pdf'];
 const h = c => c.repeat(64);
+const INK = 'data:image/png;base64,iVBORw0KGgo' + 'A'.repeat(200); // signature dessinée fictive (en-tête PNG)
 let n = 0;
 async function upFull(did, sha, contents = FULL) {
   const p = `${did}/full/${++n}.zip`;
@@ -51,33 +52,50 @@ ok(/ZIP/.test(await err(`select dossier_transition($1,'submitted')`, [DID]) || '
 // fichiers : chemins full/ et club/ obligatoires
 ok((await err(`insert into storage.objects (bucket_id,name) values ('dossiers',$1)`, [DID + '/x.zip'])) !== null, 'storage path must be full/ or club/');
 ok((await err(`insert into dossier_files (dossier_id,kind,path,file_name,sha256,size_bytes) values ($1,'zip',$2,'x',$3,1)`, [DID, DID + '/club/x.zip', h('a')])) !== null, 'file kind must match its folder');
-ok((await err(`insert into dossier_files (dossier_id,kind,path,file_name,sha256,size_bytes) values ($1,'club',$2,'x',$3,1)`, [DID, DID + '/club/x.zip', h('a')])) !== null, 'club copy must name its source');
+ok((await err(`insert into dossier_files (dossier_id,kind,path,file_name,sha256,size_bytes) values ($1,'club',$2,'x',$3,1)`, [DID, DID + '/club/x.zip', h('a')])) !== null, 'signing sheet must name its source');
 ok((await err(`insert into dossier_files (dossier_id,kind,path,file_name,sha256,size_bytes) values ($1,'zip',$2,'x',$3,1)`, [DID, 'not-a-uuid/full/x.zip', h('a')])) !== null, 'malformed dossier id in path refused');
 ok((await err(`insert into dossier_files (dossier_id,kind,path,file_name,sha256,size_bytes) values ($1,'zip',$2,'x',$3,1)`, [DID, DID + '/other/x.zip', h('a')])) !== null, 'unknown folder in path refused');
 ok((await err(`insert into dossier_files (dossier_id,kind,path,file_name,sha256,size_bytes) values ($1,'zip',$2,'x',$3,1)`, [DID, DID + '/full/x.zip', 'nothex'])) !== null, 'invalid fingerprint refused');
 
 await upFull(DID, h('a'), FULL.filter(f => !/ID_document|Letter/.test(f)));
 let m = await err(`select dossier_transition($1,'submitted')`, [DID]) || '';
-ok(/Passport \/ ID scan/.test(m) && /Letter to the host family/.test(m) && /Club copy/.test(m), 'submit lists missing documents: ' + m);
+ok(/Passport \/ ID scan/.test(m) && /Letter to the host family/.test(m) && /Signing sheet/.test(m), 'submit lists missing documents: ' + m);
 await upFull(DID, h('b'));
 m = await err(`select dossier_transition($1,'submitted')`, [DID]) || '';
-ok(/Club copy/.test(m) && !/Passport/.test(m), 'complete file still needs its club copy: ' + m);
+ok(/Signing sheet/.test(m) && !/Passport/.test(m), 'complete file still needs its signing sheet: ' + m);
 await upClub(DID, h('c'), h('a'));
-ok(/Club copy/.test(await err(`select dossier_transition($1,'submitted')`, [DID]) || ''), 'club copy of an older version is refused');
+ok(/Signing sheet/.test(await err(`select dossier_transition($1,'submitted')`, [DID]) || ''), 'signing sheet of an older version is refused');
 await upClub(DID, h('d'), h('b'));
 ok(/only needed for a candidate under 18/.test(await err(`select dossier_transition($1,'parent_review')`, [DID]) || ''), 'adult does not go through the parent');
 ok((await q(`select dossier_transition($1,'submitted') s`, [DID]))[0].s === 'submitted', 'adult candidate submits');
 
-// président : la copie club uniquement
+// président : sa demande de signature et la fiche actuelle, rien d'autre
 await as('pres@x.be');
-ok((await q(`select id from dossiers`)).length === 1, 'president sees the file');
-const pf = await q(`select kind from dossier_files where dossier_id=$1`, [DID]);
-ok(pf.length === 2 && pf.every(f => f.kind === 'club'), 'president lists only club copies');
+const reqs = await q(`select * from club_requests()`);
+ok(reqs.length === 1 && reqs[0].waiting === true && reqs[0].sheet_sha256 === h('d'), 'president gets one request, with the current signing sheet');
+ok(Object.keys(reqs[0]).sort().join() === 'candidate_name,club,district,id,season,sheet_path,sheet_sha256,signed_at,waiting', 'the request holds nothing else: ' + Object.keys(reqs[0]).join());
+for (const tb of ['dossiers', 'dossier_files', 'signatures', 'comments', 'events', 'club_inks', 'staff', 'purge_log'])
+  ok((await q(`select * from ${tb}`)).length === 0, 'president reads nothing in table ' + tb);
 const po = await q(`select name from storage.objects`);
-ok(po.length === 2 && po.every(o => o.name.includes('/club/')), 'president can read only club copies in storage');
+ok(po.length === 1 && po[0].name === reqs[0].sheet_path, 'president can open only the current signing sheet in storage');
 ok((await err(`insert into storage.objects (bucket_id,name) values ('dossiers',$1)`, [DID + '/full/p.zip'])) !== null, 'president cannot upload');
-ok(/latest club copy/.test(await err(`select dossier_transition($1,'club_signed',null,$2)`, [DID, h('b')]) || ''), 'president signs the club copy, not the full file');
-ok((await q(`select dossier_transition($1,'club_signed',null,$2) s`, [DID, h('d')]))[0].s === 'club_signed', 'president signs the current club copy');
+ok((await err(`select dossier_log($1,'download')`, [DID])) !== null && (await err(`insert into comments (dossier_id, body) values ($1,'x')`, [DID])) !== null, 'president cannot write in the history or the comments directly');
+ok(/latest signing sheet/.test(await err(`select dossier_transition($1,'club_signed',null,$2,$3)`, [DID, h('b'), INK]) || ''), 'president signs the signing sheet, not the full file');
+ok(/latest signing sheet/.test(await err(`select dossier_transition($1,'club_signed',null,$2,$3)`, [DID, h('c'), INK]) || ''), 'an older signing sheet cannot be signed');
+for (const [bad, why] of [[null, 'no drawing'], ['data:image/png;base64,iVBORw0KGgo', 'an empty drawing'], ['data:image/svg+xml;base64,' + 'A'.repeat(200), 'another image type'],
+  ['data:image/png;base64,iVBORw0KGgo' + 'A'.repeat(200) + '"><script>', 'text after the image'], ['data:image/png;base64,iVBORw0KGgo' + 'A'.repeat(400000), 'an oversized drawing']])
+  ok(/Draw your signature/.test(await err(`select dossier_transition($1,'club_signed',null,$2,$3)`, [DID, h('d'), bad]) || ''), 'signature refused: ' + why);
+ok((await q(`select dossier_transition($1,'club_signed',null,$2,$3) s`, [DID, h('d'), INK]))[0].s === 'club_signed', 'president signs the current signing sheet');
+{
+  const after = (await q(`select * from club_requests()`))[0];
+  ok(after.waiting === false && after.signed_at, 'after signing: the request is closed, with its date');
+  ok((await err(`select dossier_transition($1,'draft','x')`, [DID])) !== null, 'after signing: the president can no longer change the file');
+  ok((await err(`insert into club_inks (signature_id,dossier_id,doc_sha256,png) values (gen_random_uuid(),$1,$2,$3)`, [DID, h('d'), INK])) !== null, 'nobody writes a drawn signature directly');
+  const inks = async (e, aal) => { await as(e, aal); return (await q(`select png from club_inks where dossier_id=$1`, [DID])).length; };
+  ok(await inks('cand@x.be') === 0 && await inks('coorda@x.be', 'aal1') === 0 && await inks('coordb@x.be', 'aal2') === 0 && await inks('admin@x.be', 'aal2') === 0 && await inks('pres@x.be') === 0,
+    'drawn signature hidden from the candidate, the president account, other districts, the administrator, and without two-step verification');
+  ok(await inks('coorda@x.be', 'aal2') === 1 && await inks('nat@x.be', 'aal2') === 1, 'drawn signature readable by the district and the national team');
+}
 
 // double authentification
 await as('coorda@x.be', 'aal1');
@@ -100,7 +118,7 @@ ok((await q(`select signer_role from signatures where dossier_id=$1 order by sig
   const pres = sg[0], dist = sg[1];
   ok(pres.aal === 'aal1' && pres.auth_methods.some(m => m.method === 'otp') && /^sess-/.test(pres.session_id || ''), 'president signature: e-mail sign-in and session recorded');
   ok(dist.aal === 'aal2' && dist.auth_methods.some(m => m.method === 'totp'), 'coordinator signature: two-step verification recorded');
-  ok(pres.statement.includes('pres@x.be') && pres.statement.includes('Jane Doe') && pres.statement.includes('club copy') && pres.statement.includes(pres.doc_sha256)
+  ok(pres.statement.includes('pres@x.be') && pres.statement.includes('Jane Doe') && pres.statement.includes('signing sheet') && pres.statement.includes(pres.doc_sha256)
     && dist.statement.includes('full file') && dist.statement.includes(dist.doc_sha256), 'each signature stores the exact statement approved: ' + pres.statement);
 }
 ok((await q(`select count(*)::int n from events where dossier_id=$1 and action='status'`, [DID]))[0].n === 6, 'every step in the audit log');
@@ -124,7 +142,7 @@ ok(/parent or guardian e-mail is required/.test(await err(`select dossier_transi
 await q(`update dossiers set parent_email='mum@x.be' where id=$1`, [KID]);
 await q(`select dossier_transition($1,'parent_review')`, [KID]);
 await as('pres@x.be');
-ok(!(await q(`select id from dossiers`)).some(r => r.id === KID), 'president does not see a file awaiting the parent');
+ok(!(await q(`select id from club_requests()`)).some(r => r.id === KID) && !(await q(`select id from storage.objects where name like $1`, [KID + '/%'])).length, 'president does not see a file awaiting the parent');
 await as('mum@x.be');
 ok((await q(`select kind from dossier_files where dossier_id=$1`, [KID])).length === 2, 'parent sees the full file');
 ok(/comment is required/.test(await err(`select dossier_transition($1,'draft')`, [KID]) || ''), 'parent must explain a send-back');
@@ -138,11 +156,11 @@ ok(/latest ZIP/.test(await err(`select dossier_transition($1,'submitted',null,$2
 await q(`select dossier_transition($1,'submitted',null,$2)`, [KID, h('3')]);
 ok((await q(`select signer_role,doc_sha256 from signatures where dossier_id=$1`, [KID]))[0].signer_role === 'parent', 'parent approval recorded as a signature');
 await as('pres@x.be');
-ok((await q(`select id from dossiers`)).some(r => r.id === KID), 'president sees it after parental approval');
+ok((await q(`select id from club_requests()`)).some(r => r.id === KID), 'president sees it after parental approval');
 
 // refus → 90 jours ; purge
 await asStaff('nat@x.be');
-await as('pres@x.be'); await q(`select dossier_transition($1,'club_signed',null,$2)`, [KID, h('4')]);
+await as('pres@x.be'); await q(`select dossier_transition($1,'club_signed',null,$2,$3)`, [KID, h('4'), INK]);
 await asStaff('coordb@x.be'); await q(`select dossier_transition($1,'district_validated',null,$2)`, [KID, h('3')]);
 await asStaff('nat@x.be');
 await q(`select dossier_transition($1,'national_validated',null,$2)`, [KID, h('3')]);
@@ -171,7 +189,7 @@ await upFull(L.id, h('5'), LATE); await upClub(L.id, h('6'), h('5'));
 await root(); ok((await q(`select id_pending($1) p`, [L.id]))[0].p === true, 'note "to follow" detected'); await as('late@x.be');
 await q(`select dossier_transition($1,'submitted')`, [L.id]);
 ok((await q(`select status from dossiers where id=$1`, [L.id]))[0].status === 'submitted', 'file can be sent with the passport to follow');
-await as('pres@x.be'); await q(`select dossier_transition($1,'club_signed',null,$2)`, [L.id, h('6')]);
+await as('pres@x.be'); await q(`select dossier_transition($1,'club_signed',null,$2,$3)`, [L.id, h('6'), INK]);
 await asStaff('coorda@x.be'); await q(`select dossier_transition($1,'district_validated',null,$2)`, [L.id, h('5')]);
 await asStaff('nat@x.be'); await q(`select dossier_transition($1,'national_validated',null,$2)`, [L.id, h('5')]);
 ok(/passport scan is still to follow/.test(await err(`select dossier_transition($1,'sent_host')`, [L.id]) || ''), 'cannot go to the host country without the scan');
@@ -183,7 +201,7 @@ await q(`insert into storage.objects (bucket_id,name) values ('dossiers',$1)`, [
 await q(`insert into dossier_files (dossier_id,kind,path,file_name,sha256,size_bytes,contents) values ($1,'id',$2,'ID_document_passport.pdf',$3,9,'{ID_document_passport.pdf}')`, [L.id, L.id + '/id/passport.pdf', h('7')]);
 await root(); ok((await q(`select id_pending($1) p`, [L.id]))[0].p === false, 'scan received later: no longer pending'); await as('late@x.be');
 await as('pres@x.be');
-ok((await q(`select kind from dossier_files where dossier_id=$1`, [L.id])).every(f => f.kind === 'club'), 'president never sees the passport scan');
+ok((await q(`select kind from dossier_files where dossier_id=$1`, [L.id])).length === 0, 'president never sees the passport scan');
 ok((await q(`select name from storage.objects where name like $1`, [L.id + '/id/%'])).length === 0, 'president cannot read the scan in storage');
 await asStaff('nat@x.be');
 ok((await q(`select kind from dossier_files where dossier_id=$1 and kind='id'`, [L.id])).length === 1, 'national sees the scan');
@@ -191,6 +209,19 @@ await q(`select dossier_transition($1,'sent_host')`, [L.id]);
 ok((await q(`select status from dossiers where id=$1`, [L.id]))[0].status === 'sent_host', 'sent to the host country once the scan is there');
 await as('late@x.be');
 ok((await err(`insert into storage.objects (bucket_id,name) values ('dossiers',$1)`, [L.id + '/id/again.pdf'])) !== null, 'no more upload once sent to the host country');
+
+// le président renvoie la demande : son message arrive au candidat, et il n'y a plus accès
+await as('back@x.be');
+const [B] = await q(`insert into dossiers (season,candidate_name,candidate_birth_date,president_email,district,consent_at,consent_version)
+  values ('2026-2027','Back Test',$1,'pres2@x.be','A',now(),'v3') returning id`, [adultBirth]);
+await upFull(B.id, h('a')); await upClub(B.id, h('b'), h('a')); await q(`select dossier_transition($1,'submitted')`, [B.id]);
+await as('pres2@x.be');
+ok((await q(`select id from club_requests()`)).map(r => r.id).join() === B.id, 'each president gets only the requests addressed to them');
+ok(/comment is required/.test(await err(`select dossier_transition($1,'draft')`, [B.id]) || ''), 'the president must explain a send-back');
+await q(`select dossier_transition($1,'draft','Wrong club name')`, [B.id]);
+ok((await q(`select id from club_requests()`)).length === 0 && (await q(`select id from storage.objects`)).length === 0, 'sent back: the president no longer opens the signing sheet');
+await as('back@x.be');
+ok((await q(`select body from comments where dossier_id=$1`, [B.id]))[0].body === 'Wrong club name' && (await q(`select id from signatures where dossier_id=$1`, [B.id])).length === 0, 'the candidate reads the reason; nothing was signed');
 
 // brouillon jamais envoyé : le candidat peut le supprimer
 await as('cand3@x.be');
@@ -213,8 +244,8 @@ ok(await counts() === '2/2', 'unsent, unsigned draft: the candidate can remove a
 await as('sig@x.be'); await q(`select dossier_transition($1,'submitted')`, [S.id]);
 // dernière connexion vieille de plus de 24 h : il faut se reconnecter avant de signer
 await setSession(db, 'pres@x.be', 'aal1', false, 25 * 3600);
-ok(/sign in again/.test(await err(`select dossier_transition($1,'club_signed',null,$2)`, [S.id, h('9')]) || ''), 'signing from a sign-in older than 24 hours is refused');
-await as('pres@x.be'); await q(`select dossier_transition($1,'club_signed',null,$2)`, [S.id, h('9')]);
+ok(/sign in again/.test(await err(`select dossier_transition($1,'club_signed',null,$2,$3)`, [S.id, h('9'), INK]) || ''), 'signing from a sign-in older than 24 hours is refused');
+await as('pres@x.be'); await q(`select dossier_transition($1,'club_signed',null,$2,$3)`, [S.id, h('9'), INK]);
 // au district : ni le coordinateur ni le candidat ne peuvent effacer la version signée
 await asStaff('coorda@x.be');
 await q(`delete from storage.objects where name like $1`, [S.id + '/%']); await q(`delete from dossier_files where dossier_id=$1`, [S.id]);

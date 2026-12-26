@@ -34,7 +34,7 @@ This is the path a candidate follows today. The public site's *How to apply* sec
 | 5 | Candidate | **⬇ Generate the file**: one ZIP, `Dossier_YCE_<year>_<MD><district>_<Name>_<First>.zip`, downloaded to the device. Nothing has left the browser yet. | `yce_form_filler.html` |
 | 6 | Candidate | **Open the vault and start the application** (button *🔐 Upload to the application vault*): name, birth date, season, district, sponsoring club, **club president's e-mail** and **parent / guardian e-mail** (required under 18), consent to the data-protection notice; then upload the ZIP. | `yce_vault.html` |
 | 7 | Parent / guardian (minors) | Opens the file through the e-mailed sign-in link and **approves** it. | `yce_vault.html` |
-| 8 | Club president | Sees a **redacted copy** (no health, religion or identity document) and **signs** — or counter-signs by hand with `?sign=club` and returns the ZIP. | `yce_vault.html` |
+| 8 | Club president | Opens a link, reads a short **signing sheet** (candidate, club, camp choices, declaration of the club, commitment) and **signs once on screen**; never sees the file. The coordinator then downloads the file with that signature placed on the form and on the Commitment. (Files received by e-mail: `?sign=club`.) | `yce_vault.html` |
 | 9 | District coordinator | Checks the file (tracker or vault), **validates** it and passes it on. | `yce_vault.html`, `yce_tracker.html` |
 | 10 | National team | **Validates** and sends the file to the host country; the status then becomes *accepted* or *refused* and the candidate sees it in the vault. | `yce_vault.html` |
 
@@ -71,7 +71,7 @@ Entries are saved automatically in the browser (survive a refresh; erased after 
 ### Signature workflow
 
 1. **Applicant & parent/guardian** sign on screen (finger, mouse, or an uploaded image of the signature); the matching date fills in automatically.
-2. The candidate uploads the ZIP to the **vault**; the parent (minors), the **club president** (redacted club copy), the **district coordinator** and the national team approve it there in turn, each approval tied to the SHA-256 of the exact ZIP.
+2. The candidate uploads the ZIP to the **vault**; the parent (minors), the **club president** (signing sheet only), the **district coordinator** and the national team approve it there in turn, each approval tied to the SHA-256 of the exact ZIP.
 3. Handwritten counter-signatures remain possible: in person on the candidate's device (admin mode), or with the minimal signing screens `?sign=club` and `?sign=district` (load the ZIP, sign, download the counter-signed ZIP and upload it to the vault).
 
 ### Admin mode (`?admin`)
@@ -97,7 +97,7 @@ District/status/search filters, sortable columns, per-candidate status (`Receive
 `yce_vault.html` replaces e-mailed ZIPs with **one stored copy per file** in a Supabase project (EU region), MD 112 being the data controller. Candidate, parent, club president, district coordinator and national team open the same file through an e-mailed sign-in link:
 
 - workflow `draft → parent review → submitted → club signed → district validated → national validated → sent to host → accepted / refused → archived`, every step timestamped with the SHA-256 fingerprint of the exact ZIP signed (simple electronic signature); the signer's browser recomputes that fingerprint from the stored file before signing, and a signed version can no longer be deleted until the end of the retention period
-- the club president only sees an automatically **redacted copy** (no ID scan, religion or health section)
+- the club president reads **no table and no file** of the vault: only their requests and the signing sheet; the drawn signature is readable by the district and the national team only
 - coordinators, national team and administrators must use **two-factor sign-in** (authenticator app)
 - files are kept **2 years after the season** (the family hosts the following year), 90 days after a refusal, then purged
 - all access rules live in the database (row-level security, `supabase/vault_schema.sql`); identity is the account's **confirmed** e-mail address, internal functions cannot be called through the API, and every signature records how the signer proved their identity (e-mail link, two-step code, session) and the exact statement approved
@@ -158,7 +158,8 @@ js/
   camps-geo.js                        admin Camps tab: map coordinates from a GeoJSON export
   admin-tabs.js                       admin tab switching (#site, #camps, #docs)
   tracker-storage.js / -parser.js / -export.js / -ui.js   tracker modules
-  club-copy.js                        vault: redacted copy for the club president
+  club-sheet.js                       vault: signing sheet of the club president, club signature placed on the documents
+  vault-president.js                  vault: page of the club president (read, sign on screen, send back)
   vault-api.js                        vault: Supabase access layer (the only one talking to the server)
   vault.js                            vault: constants, helpers, start-up, sign-in, two-step verification
   vault-dashboard.js                  vault: dashboard — list of files, whose turn, new file
@@ -240,4 +241,4 @@ with the full change history in git.
 
 ## Privacy
 
-Candidate data is only ever inside: the browser's local storage (on the device used — erased after 30 days without change, or at once with *Clear form*; the ID scan and the letter are kept there 30 days at most; expired data is erased the next time the form is opened), the generated files, and the e-mails the candidate chooses to send. Nothing is uploaded to any server — the vault, once configured, is the only exception (EU hosting, redacted club copy, two-factor staff access, 2-year retention; see `docs/VAULT_SETUP.md`). The blank template embedded in the filler was sanitized (all personal data of the original example removed).
+Candidate data is only ever inside: the browser's local storage (on the device used — erased after 30 days without change, or at once with *Clear form*; the ID scan and the letter are kept there 30 days at most; expired data is erased the next time the form is opened), the generated files, and the e-mails the candidate chooses to send. Nothing is uploaded to any server — the vault, once configured, is the only exception (EU hosting, signing sheet for the club president, two-factor staff access, 2-year retention; see `docs/VAULT_SETUP.md`). The blank template embedded in the filler was sanitized (all personal data of the original example removed).

@@ -4,7 +4,6 @@
 function myTurn(d){
   if(d.status === "draft") return d.candidate_email === ME;
   if(d.status === "parent_review") return d.parent_email === ME;
-  if(d.status === "submitted") return d.president_email === ME;
   if(d.status === "club_signed") return isStaff("district", d.district);
   if(["district_validated", "national_validated", "sent_host"].indexOf(d.status) >= 0) return isStaff("national");
   return false;
@@ -15,7 +14,7 @@ function waitingFor(d){
   const dist = typeof DISTRICTS !== "undefined" && DISTRICTS[d.district] || {};
   return { draft: ["the candidate", d.candidate_email, "upload the ZIP, then send the file"],
     parent_review: ["the parent / guardian", d.parent_email, "sign in to the vault with this address and approve the file"],
-    submitted: ["the club president", d.president_email, "sign in to the vault with this address, download the club copy and sign"],
+    submitted: ["the club president", d.president_email, "sign in to the vault with this address, read the commitment and sign on screen"],
     club_signed: ["the district coordinator", dist.email || "", "countersign the file"],
     district_validated: ["the national YCE team", "", "validate the file"],
     national_validated: ["the national YCE team", "", "send the file to the host country"],
@@ -46,10 +45,12 @@ function renderWelcome(){
 async function loadDashboard(){
   try{ DOSSIERS = await API.listDossiers() || []; }
   catch(e){ msg("Could not load the files: " + e.message, "err"); return; }
-  // un président de club ou un parent voit déjà des dossiers : pas de formulaire de création pour eux
-  show("create", !ROLES.length && !DOSSIERS.length);
-  show("welcome", !ROLES.length && !DOSSIERS.length);
-  if(!ROLES.length && !DOSSIERS.length) renderWelcome();
+  // un parent voit déjà un dossier, un président de club ses demandes de signature : pas de formulaire de création pour eux
+  const none = !ROLES.length && !DOSSIERS.length && !REQUESTS.length;
+  show("create", none);
+  show("welcome", none);
+  show("files", !!(ROLES.length || DOSSIERS.length));
+  if(none) renderWelcome();
   renderList();
 }
 

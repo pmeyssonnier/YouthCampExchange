@@ -8,9 +8,10 @@
 --
 -- Principe : la base elle-même décide qui voit quoi (Row Level Security).
 --   candidat / parent  → son dossier ; le parent approuve si le candidat est mineur
---   président de club  → les dossiers qui le désignent, une fois envoyés, et UNIQUEMENT
---                        la copie « club » (AF sans santé, religion ni n° de pièce
---                        d'identité + Commitment) ; jamais le dossier complet
+--   président de club  → aucune table : seulement, par club_requests(), le nom du candidat, son club,
+--                        son district et la saison des dossiers qui le désignent, et la « fiche de
+--                        signature » (camps choisis, déclaration du club, texte du Commitment) ;
+--                        jamais le dossier, les adresses, les commentaires ni l'historique
 --   coordinateur       → les dossiers de son district (table staff), une fois envoyés
 --   national           → tous les dossiers envoyés
 --   admin              → gère la table staff, ne voit pas le contenu des dossiers
@@ -18,7 +19,7 @@
 -- authentification (session « aal2 » de Supabase).
 -- Les changements de statut et les signatures passent UNIQUEMENT par la
 -- fonction dossier_transition() : impossible de sauter une étape.
--- Fichiers : <dossier>/full/… = dossier complet ; <dossier>/club/… = copie du président ;
+-- Fichiers : <dossier>/full/… = dossier complet ; <dossier>/club/… = fiche de signature du président ;
 --            <dossier>/id/… = scan du passeport envoyé plus tard (passeport en renouvellement).
 -- ============================================================================
 
@@ -152,7 +153,7 @@ end $$;
 create trigger dossiers_before_write before insert or update on public.dossiers
   for each row execute function public.dossiers_before_write();
 
--- qui peut voir un dossier
+-- qui peut voir un dossier (le président de club n'en voit pas : il passe par club_requests())
 create function public.can_see_dossier(did uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
@@ -160,22 +161,8 @@ language sql stable security definer set search_path = public as $$
          d.candidate_email = my_email()
       or d.parent_email    = my_email()
       or (d.first_submitted_at is not null and (
-              d.president_email = my_email()
-           or is_staff('national')
-           or is_staff('district', d.district)))))
-$$;
-
--- qui peut lire un fichier : le président n'a accès qu'à la copie « club »
-create function public.can_read_file(did uuid, k text) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (
-    select 1 from dossiers d where d.id = did and (
-         d.candidate_email = my_email()
-      or d.parent_email    = my_email()
-      or (d.first_submitted_at is not null and (
               is_staff('national')
-           or is_staff('district', d.district)
-           or (k = 'club' and d.president_email = my_email())))))
+           or is_staff('district', d.district)))))
 $$;
 
 -- candidat mineur au moment de l'envoi : l'approbation d'un parent est requise
@@ -193,7 +180,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- qui peut déposer / remplacer un fichier, selon l'étape en cours
--- (le président n'en dépose jamais : il ne reçoit que la copie club)
+-- (le président n'en dépose jamais)
 create function public.can_upload_dossier(did uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
@@ -228,13 +215,13 @@ $$;
 create table public.dossier_files (
   id          uuid primary key default gen_random_uuid(),
   dossier_id  uuid not null references public.dossiers on delete cascade,
-  kind        text not null check (kind in ('zip', 'club', 'id')),   -- dossier complet / copie du président / scan envoyé plus tard
+  kind        text not null check (kind in ('zip', 'club', 'id')),   -- dossier complet / fiche de signature du président / scan envoyé plus tard
   path        text not null unique,
   file_name   text not null,
   sha256      text not null check (sha256 ~ '^[0-9a-f]{64}$'),
   size_bytes  bigint not null,
   contents    text[] not null default '{}',   -- noms des fichiers du ZIP (checklist)
-  source_sha  text,                            -- copie club : empreinte du dossier complet d'origine
+  source_sha  text,                            -- fiche de signature : empreinte du dossier complet d'origine
   uploaded_by text not null default public.my_email(),
   uploaded_at timestamptz not null default now(),
   -- « is not distinct from » : un chemin mal formé (null) doit faire échouer la contrainte
@@ -259,6 +246,17 @@ create table public.signatures (
   auth_methods jsonb not null default '[]',
   session_id   text,
   statement    text not null default ''
+);
+
+-- signature dessinée par le président de club, à insérer dans le formulaire et le Commitment au téléchargement.
+-- Écrite seulement par dossier_transition() ; lue seulement par le district et le national (can_read_ink) :
+-- ni le candidat ni son parent n'ont accès à l'image de la signature d'un tiers.
+create table public.club_inks (
+  signature_id uuid primary key references public.signatures on delete cascade,
+  dossier_id   uuid not null references public.dossiers on delete cascade,
+  doc_sha256   text not null,          -- fiche de signature sur laquelle elle a été apposée
+  png          text not null check (length(png) between 100 and 400000 and png ~ '^data:image/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$'),
+  signed_at    timestamptz not null default now()
 );
 
 create table public.comments (
@@ -305,6 +303,36 @@ language sql stable security definer set search_path = public as $$
   select * from dossier_files where dossier_id = did and kind = k order by uploaded_at desc limit 1
 $$;
 
+-- fiche de signature en cours d'un dossier, pour le président désigné : tant que le dossier n'est pas revenu au candidat.
+-- Seulement la version actuelle (nom exact de l'objet dans le stockage).
+create function public.can_read_sheet(object_name text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from dossiers d where d.id = path_dossier(object_name) and d.president_email = my_email()
+       and d.first_submitted_at is not null and d.status not in ('draft', 'parent_review')
+       and object_name = (latest_file(d.id, 'club')).path)
+$$;
+
+create function public.can_read_ink(did uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from dossiers d where d.id = did and (is_staff('national') or is_staff('district', d.district)))
+$$;
+
+-- demandes de signature adressées au compte connecté : tout ce que le président de club apprend d'un dossier,
+-- avec l'emplacement de la fiche de signature. Ni adresse, ni date de naissance, ni parent, ni commentaire.
+create function public.club_requests()
+returns table (id uuid, candidate_name text, club text, district text, season text,
+               waiting boolean, signed_at timestamptz, sheet_path text, sheet_sha256 text)
+language sql stable security definer set search_path = public as $$
+  select d.id, d.candidate_name, d.club, d.district, d.season, d.status = 'submitted',
+         (select max(s.signed_at) from signatures s where s.dossier_id = d.id and s.signer_role = 'president' and s.signer_email = my_email()),
+         f.path, f.sha256
+    from dossiers d cross join lateral latest_file(d.id, 'club') f
+   where d.president_email = my_email() and d.first_submitted_at is not null
+     and d.status not in ('draft', 'parent_review') and f.id is not null
+   order by d.status = 'submitted' desc, d.updated_at desc
+$$;
+
 -- le dossier annonce un passeport « à suivre » (ID_document_TO_FOLLOW…) et aucun scan n'est encore arrivé :
 -- ni dans la dernière version du dossier, ni déposé à part
 create function public.id_pending(did uuid) returns boolean
@@ -331,7 +359,7 @@ language sql stable security definer set search_path = public as $$
   select coalesce(array_agg(label), '{}') from (
     select label from req where not exists (select 1 from names where names.n ~* req.re)
     union all
-    select 'Club copy of the current version' from f
+    select 'Signing sheet of the current version for the club president' from f
      where (f.z).id is not null and ((f.c).id is null or (f.c).source_sha is distinct from (f.z).sha256)
   ) m
 $$;
@@ -350,9 +378,11 @@ $$;
 -- ---------- circuit de validation ----------
 -- Seule porte d'entrée pour changer un statut. Chaque approbation (parent, club,
 -- district, national) exige l'empreinte SHA-256 de la version signée : dernier
--- dossier complet, ou pour le président la copie club tirée de ce dossier.
+-- dossier complet, ou pour le président la fiche de signature tirée de ce dossier.
+-- Le président joint l'image de sa signature (ink).
 create function public.dossier_transition(did uuid, target public.dossier_status,
-                                          note text default null, doc_sha256 text default null)
+                                          note text default null, doc_sha256 text default null,
+                                          ink text default null)
 returns public.dossier_status
 language plpgsql security definer set search_path = public as $$
 declare
@@ -364,9 +394,10 @@ declare
   missing text[];
   claims jsonb := auth.jwt();
   last_auth bigint;
+  sig  uuid;
 begin
   select * into d from dossiers where id = did for update;
-  if not found or not can_see_dossier(did) then
+  if not found or not (can_see_dossier(did) or (d.status = 'submitted' and d.president_email = me)) then
     raise exception 'Dossier not found';
   end if;
 
@@ -432,10 +463,13 @@ begin
     if who = 'president' then
       c := latest_file(did, 'club');
       if c.id is null or c.source_sha is distinct from z.sha256 then
-        raise exception 'The club copy is not up to date with the latest file — ask the candidate to upload it again';
+        raise exception 'The signing sheet is not up to date with the latest file — ask the candidate to upload it again';
       end if;
       if doc_sha256 is null or doc_sha256 is distinct from c.sha256 then
-        raise exception 'The signed document does not match the latest club copy — reload the file';
+        raise exception 'The signed document does not match the latest signing sheet — reload the page';
+      end if;
+      if ink is null or length(ink) not between 100 and 400000 or ink !~ '^data:image/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$' then
+        raise exception 'Draw your signature before signing';
       end if;
     elsif doc_sha256 is null or doc_sha256 is distinct from z.sha256 then
       raise exception 'The signed document does not match the latest ZIP — reload the file';
@@ -451,9 +485,15 @@ begin
     insert into signatures (dossier_id, step, signer_email, signer_role, doc_sha256, aal, auth_methods, session_id, statement)
     values (did, target, me, who, doc_sha256, coalesce(claims ->> 'aal', 'aal1'),
             case when jsonb_typeof(claims -> 'amr') = 'array' then claims -> 'amr' else '[]' end, claims ->> 'session_id',
-            format('%s (%s) approves the application file of %s (season %s, district %s): %s, SHA-256 %s.',
-                   me, who, d.candidate_name, d.season, d.district,
-                   case when who = 'president' then 'club copy' else 'full file' end, doc_sha256));
+            case when who = 'president'
+              then format('%s (president) signs for the sponsoring club the application form and the Commitment to Reciprocity of %s (season %s, district %s): signing sheet, SHA-256 %s.',
+                          me, d.candidate_name, d.season, d.district, doc_sha256)
+              else format('%s (%s) approves the application file of %s (season %s, district %s): full file, SHA-256 %s.',
+                          me, who, d.candidate_name, d.season, d.district, doc_sha256) end)
+    returning id into sig;
+    if who = 'president' then
+      insert into club_inks (signature_id, dossier_id, doc_sha256, png) values (sig, did, doc_sha256, ink);
+    end if;
   end if;
 
   update dossiers set
@@ -520,6 +560,7 @@ alter table public.staff_log     enable row level security;
 alter table public.dossiers      enable row level security;
 alter table public.dossier_files enable row level security;
 alter table public.signatures    enable row level security;
+alter table public.club_inks     enable row level security;
 alter table public.comments      enable row level security;
 alter table public.events        enable row level security;
 alter table public.purge_log     enable row level security;
@@ -536,7 +577,7 @@ grant insert (season, candidate_name, candidate_birth_date, parent_email, presid
               camp_choice, consent_at, consent_version) on public.dossiers to authenticated;
 grant update (candidate_name, candidate_birth_date, parent_email, president_email, district, club, camp_choice)
   on public.dossiers to authenticated;
-revoke insert, update, delete on public.signatures, public.events, public.purge_log, public.staff_log from authenticated;
+revoke insert, update, delete on public.signatures, public.events, public.purge_log, public.staff_log, public.club_inks from authenticated;
 revoke update on public.staff from authenticated;
 revoke update on public.dossier_files, public.comments from authenticated;
 
@@ -555,8 +596,7 @@ create policy dossiers_read on public.dossiers for select to authenticated
   using (candidate_email = public.my_email()
       or parent_email    = public.my_email()
       or (first_submitted_at is not null and (
-              president_email = public.my_email()
-           or public.is_staff('national')
+              public.is_staff('national')
            or public.is_staff('district', district))));
 create policy dossiers_create on public.dossiers for insert to authenticated
   with check (candidate_email = public.my_email() and status = 'draft');
@@ -567,7 +607,7 @@ create policy dossiers_withdraw on public.dossiers for delete to authenticated
   using (candidate_email = public.my_email() and status = 'draft' and first_submitted_at is null);
 
 create policy files_read on public.dossier_files for select to authenticated
-  using (public.can_read_file(dossier_id, kind));
+  using (public.can_see_dossier(dossier_id));
 create policy files_add on public.dossier_files for insert to authenticated
   with check (uploaded_by = public.my_email() and
               case when kind = 'id' then public.can_upload_id(dossier_id) else public.can_upload_dossier(dossier_id) end);
@@ -576,6 +616,8 @@ create policy files_remove on public.dossier_files for delete to authenticated
 
 create policy signatures_read on public.signatures for select to authenticated
   using (public.can_see_dossier(dossier_id));
+create policy club_inks_read on public.club_inks for select to authenticated
+  using (public.can_read_ink(dossier_id));
 create policy comments_read on public.comments for select to authenticated
   using (public.can_see_dossier(dossier_id));
 create policy comments_add on public.comments for insert to authenticated
@@ -593,7 +635,8 @@ values ('dossiers', 'dossiers', false, 52428800)
 on conflict (id) do nothing;
 
 create policy yce_files_read on storage.objects for select to authenticated
-  using (bucket_id = 'dossiers' and (public.can_read_file(public.path_dossier(name), public.path_kind(name))
+  using (bucket_id = 'dossiers' and (public.can_see_dossier(public.path_dossier(name))
+                                     or public.can_read_sheet(name)
                                      or public.is_purgeable(public.path_dossier(name))));
 create policy yce_files_upload on storage.objects for insert to authenticated
   with check (bucket_id = 'dossiers' and public.path_kind(name) is not null
